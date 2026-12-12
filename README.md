@@ -24,6 +24,10 @@ Open [the preview](http://127.0.0.1:4180/). Append `?lang=zh` for Chinese or `?l
 - `style.css`, `motion.css`, `kinetic.css` and `reading.css` cover layout, interaction, the gallery and typography. Font licenses are included alongside the font files. The essays can use the locally hosted Noto Serif SC segments for characters beyond the homepage font subset.
 - The two CVs, extended paper and technical appendix live in `assets/docs/`.
 
+## AuditFlow
+
+The [3D paper demo](https://liyuqin606-del.github.io/auditflow/) is in `auditflow/index.html`. It includes its own nine-page paper, workflow scenes, analysis and guided walkthrough. The homepage retains the extended paper and technical appendix. Opening the demo from Figure 1 passes the current budget, workflow order and language. The 54-second 1080p video is requested only on playback.
+
 ## 清枫玉林
 
 See [WRITING.md](WRITING.md) for the writing and preview workflow. Save Markdown posts with YAML front matter in `content/posts/`. Only posts with `published: true` appear in the public build. Keep private drafts in the ignored `content/drafts/` directory.

@@ -173,6 +173,10 @@ export function build({out=path.join(ROOT,'_site'),postsDir=path.join(ROOT,'cont
   const write=(relative,text)=>{const dest=path.join(out,relative);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,text);};
   write('index.html',homepage(posts.filter(p=>!p.preview)));
   for(const f of ['style.css','motion.css','kinetic.css','reading.css','app.js','form.js','motion.js','signature.js','studies.js','robots.txt','.nojekyll'])fs.copyFileSync(path.join(ROOT,f),path.join(out,f));
+  for(const name of ['index.html','AuditFlow-1080p.mp4']){
+    fs.mkdirSync(path.join(out,'auditflow'),{recursive:true});
+    fs.copyFileSync(path.join(ROOT,'auditflow',name),path.join(out,'auditflow',name));
+  }
   fs.cpSync(path.join(ROOT,'assets'),path.join(out,'assets'),{recursive:true});
   const kd=path.join(out,'assets/katex');fs.mkdirSync(kd,{recursive:true});
   fs.copyFileSync(path.join(ROOT,'node_modules/katex/dist/katex.min.css'),path.join(kd,'katex.min.css'));
@@ -180,7 +184,7 @@ export function build({out=path.join(ROOT,'_site'),postsDir=path.join(ROOT,'cont
   fs.copyFileSync(path.join(ROOT,'node_modules/katex/LICENSE'),path.join(kd,'LICENSE'));
   write('blog/index.html',indexPage(posts));write('blog/about/index.html',aboutPage());write('blog/feed.xml',rss(posts.filter(p=>!p.preview)));
   posts.forEach((p,i)=>write(`blog/${p.slug}/index.html`,articlePage(p,posts.length>1?posts[(i+1)%posts.length]:null)));
-  const urls=['/','/blog/','/blog/about/',...posts.filter(p=>!p.preview).map(p=>`/blog/${p.slug}/`)];
+  const urls=['/','/auditflow/','/blog/','/blog/about/',...posts.filter(p=>!p.preview).map(p=>`/blog/${p.slug}/`)];
   write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u=>`<url><loc>${SITE+u}</loc></url>`).join('')}</urlset>`);
   write('404.html',shell({title:'这一页尚未写下',description:'页面不存在。',url:'/404.html',noindex:true,content:'<div class="essay"><p class="role">404</p><h1>这一页尚未写下。</h1><p><a href="/blog/">回到清枫玉林 →</a></p></div>'}));
   console.log(`Built ${posts.length} article(s) → ${out}`);

@@ -82,18 +82,19 @@
   <div class="sectionhead"><h2 id="research-title"><span class="en" lang="en">Research</span><span class="zh" lang="zh-CN">研究</span></h2></div>
  <div class="research-list">
   <article class="study" data-kind="paper">
-   <div class="thumb"><img alt="" src="assets/art/workflow.svg"><button type="button" class="open-demo" hidden aria-label="Explore the example from Figure 1" data-en="Explore the example from Figure 1" data-zh="打开论文图 1 的交互示例"><svg class="icon i-plus" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div>
+   <div class="thumb"><img alt="" src="assets/art/workflow.svg"><a class="audit-link" href="auditflow/" aria-label="Explore AuditFlow in 3D" data-en="Explore AuditFlow in 3D" data-zh="打开 AuditFlow 三维交互演示"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></div>
    <div class="study-info">
     <p class="meta"><b>AAAI 2027</b><span><span class="en" lang="en">Main Technical Track</span><span class="zh" lang="zh-CN">主会技术论文</span></span><span><span class="en" lang="en">Sole author</span><span class="zh" lang="zh-CN">独立作者</span></span></p>
     <h3 class="paper-title"><a href="assets/docs/extended-version.pdf" class="" target="_blank" rel="noopener noreferrer">When Is Static Auditing Enough? Exact Verification Capacity for Budgeted Agent Workflows</a></h3>
     <p class="summary"><span class="en" lang="en">Do auditors need to remember the route an agent took? In a finite acyclic workflow, fixed audit rates are optimal for all parameters and budgets if and only if every merge ends the workflow.</span><span class="zh" lang="zh-CN">审计者需要记住智能体走过的路径吗？我证明了，在有限有向无环工作流中，当且仅当每个汇合点都是终点，固定审计率才会在所有参数和预算下保留完整的验证能力。</span></p>
     <div class="resources">
+     <a class="audit-link audit-primary" href="auditflow/"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5m-9 5L3 7m9 5v10"/></svg><span class="en" lang="en">3D Demo</span><span class="zh" lang="zh-CN">3D 交互</span></a>
+     <a id="film-link" href="auditflow/AuditFlow-1080p.mp4" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z" fill="currentColor"/></svg><span class="en" lang="en">Video</span><span class="zh" lang="zh-CN">视频</span> <small>0:54</small></a>
+     <button type="button" class="open-demo" hidden><span class="en" lang="en">Figure 1</span><span class="zh" lang="zh-CN">图 1</span></button>
      <a href="assets/docs/extended-version.pdf" class="" target="_blank" rel="noopener noreferrer"><span class="en" lang="en">Paper</span><span class="zh" lang="zh-CN">论文</span></a>
      <a href="assets/docs/technical-appendix.pdf" class="" target="_blank" rel="noopener noreferrer"><span class="en" lang="en">Appendix</span><span class="zh" lang="zh-CN">附录</span></a>
      <a href="https://github.com/liyuqin606-del/static-auditing" class="" target="_blank" rel="noopener noreferrer"><span class="en" lang="en">Source</span><span class="zh" lang="zh-CN">源码</span></a>
      <button type="button" id="cite" hidden>BibTeX</button>
-     
-     <button type="button" class="open-demo" hidden><span class="en" lang="en">Figure 1</span><span class="zh" lang="zh-CN">图 1</span></button>
     </div>
    </div>
   </article>
@@ -132,6 +133,17 @@
  <div><a class="address" href="mailto:7805250202@csu.edu.cn">7805250202@csu.edu.cn</a><button class="tool drop" id="email-copy" type="button" aria-label="Copy email address" data-en="Copy email address" data-zh="复制邮箱地址"><svg class="icon i-copy" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><svg class="icon i-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></svg></button></div>
 <button type="button" class="autograph closing-ink" hidden></button></section>
 </main><footer class="wrap"><span>© 2026 Yuqin Li</span><span class="place"><span class="en" lang="en">Changsha, China</span><span class="zh" lang="zh-CN">中国 · 长沙</span></span><a href="#top"><span class="en" lang="en">Back to top</span><span class="zh" lang="zh-CN">回到顶部</span><svg class="icon i-up" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a></footer>
+<dialog id="audit-film" class="liquid" aria-labelledby="film-title">
+ <div class="dialog-head">
+  <h3 id="film-title">AuditFlow <small>1080p · 0:54</small></h3>
+  <button type="button" class="tool" id="film-close" aria-label="Close" data-en="Close" data-zh="关闭" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+ </div>
+ <video controls playsinline preload="none" aria-label="AuditFlow" data-en="AuditFlow walkthrough" data-zh="AuditFlow 演示视频"></video>
+ <div class="film-actions">
+   <a class="audit-link" href="auditflow/"><span class="en" lang="en">Explore in 3D →</span><span class="zh" lang="zh-CN">进入 3D 交互 →</span></a>
+   <a href="auditflow/AuditFlow-1080p.mp4" download><span class="en" lang="en">Download MP4 ↓</span><span class="zh" lang="zh-CN">下载 MP4 ↓</span></a>
+ </div>
+</dialog>
 <dialog id="theatre" aria-label="Mathematical forms" data-en="Mathematical forms" data-zh="数学图形">
  <div class="theatre-top">
   <div class="theatre-title"><span class="en" lang="en">Studies in motion</span><span class="zh" lang="zh-CN">运动中的曲面</span></div>
@@ -212,7 +224,7 @@
   <div class="capacity"><span class="en" lang="en">Path-aware</span><span class="zh" lang="zh-CN">路径审计</span><div><i></i></div><output id="prefix"></output></div>
  </div>
  <p class="why" id="explain"></p>
- <div class="demo-more"> <a href="assets/docs/extended-version.pdf#page=4" target="_blank" rel="noopener" class="see-all"><span class="en" lang="en">Derivation in the paper</span><span class="zh" lang="zh-CN">查看论文推导</span><svg class="icon i-out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></div>
+ <div class="demo-more"><a class="audit-link" href="auditflow/"><span class="en" lang="en">Continue in 3D →</span><span class="zh" lang="zh-CN">在 3D 中继续 →</span></a> <a href="assets/docs/extended-version.pdf#page=4" target="_blank" rel="noopener" class="see-all"><span class="en" lang="en">Derivation in the paper</span><span class="zh" lang="zh-CN">查看论文推导</span><svg class="icon i-out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></div>
 </dialog>
 <div id="toast" role="status"></div>
 </body></html>

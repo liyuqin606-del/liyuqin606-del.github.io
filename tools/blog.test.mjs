@@ -55,3 +55,17 @@ test('the homepage lists the four newest public essays and keeps their permalink
     assert.ok(fs.existsSync(path.join(out,file)),file);
   }
 });
+
+test('AuditFlow ships its interactive page and on-demand video with the paper',t=>{
+  const out=path.join(fixture(t),'site');
+  build({out,postsDir:fixture(t)});
+  const home=fs.readFileSync(path.join(out,'index.html'),'utf8');
+  assert.match(home,/href="auditflow\/"/);
+  assert.match(home,/href="auditflow\/AuditFlow-1080p\.mp4"/);
+  assert.doesNotMatch(home,/<video[^>]*\bsrc=/);
+  assert.match(fs.readFileSync(path.join(out,'sitemap.xml'),'utf8'),/\/auditflow\//);
+  const demo=fs.readFileSync(path.join(out,'auditflow/index.html'),'utf8');
+  assert.match(demo,/id="space"/);
+  assert.match(demo,/AuditFlow-1080p\.mp4/);
+  assert.ok(fs.statSync(path.join(out,'auditflow/AuditFlow-1080p.mp4')).size>0);
+});

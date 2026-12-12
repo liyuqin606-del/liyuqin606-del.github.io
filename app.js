@@ -12,7 +12,19 @@
   };
   const save = (k, v) => { try { localStorage.setItem(k,v); } catch {} };
   let draw = () => {}, updateFigure = () => {};
+  function auditLinks(){
+    $$('.audit-link').forEach(link=>{
+      const url=new URL(link.href);
+      url.searchParams.set('lang',zh()?'zh':'en');
+      if(link.closest('#demo')){
+        url.searchParams.set('b',$('#budget').value);
+        url.searchParams.set('order',$('#before').getAttribute('aria-pressed')==='true'?'before':'after');
+      }
+      link.href=url.href;
+    });
+  }
   function localize() {
+    auditLinks();
     if ($(".cv")) $(".cv").href = "assets/docs/Yuqin-Li-CV"+(zh()?"-ZH":"")+".pdf";
     $$('[data-en]').forEach(el => label(el, el.dataset.en, el.dataset.zh));
     if(dark())label($('#theme'), 'Switch to light mode', '切换到浅色模式');
@@ -88,6 +100,7 @@
   // changes how much public history the auditor can use at that step.
   const example=$('#demo'), slider=$('#budget');
   function compare() {
+    auditLinks();
     const b=Number(slider.value);
     const sharedLast=$('#after').getAttribute('aria-pressed')==='true';
     const fixed=Math.min(2*b,b+1.5,4);
@@ -430,6 +443,23 @@
   };
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{active=entry.isIntersecting;run()}).observe($('.field'));
   if('ResizeObserver' in window)new ResizeObserver(()=>{setOptics(false);if(figure){figure.resize();draw()}}).observe($('.field'));
+  const movie=$('#audit-film'), media=movie.querySelector('video'), link=$('#film-link');
+  link.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||!movie.showModal)return;
+    e.preventDefault();
+    movie.showModal();
+    if(!media.hasAttribute('src'))media.src=link.href;
+    if(media.ended)media.currentTime=0;
+    media.play().catch(()=>{ /* Native controls remain available if playback needs a second tap. */ });
+  });
+  $('#film-close').onclick=()=>movie.close();
+  movie.addEventListener('close',()=>{media.pause();run()});
+  movie.addEventListener('click',e=>{
+    if(e.target!==movie)return;
+    const b=movie.getBoundingClientRect();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)movie.close();
+  });
+  new MutationObserver(run).observe(movie,{attributes:true,attributeFilter:['open']});
   new MutationObserver(run).observe(example,{attributes:true,attributeFilter:['open']});
   new MutationObserver(run).observe(dialog,{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',run);
