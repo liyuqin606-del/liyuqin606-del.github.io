@@ -18,8 +18,8 @@ Open [the preview](http://127.0.0.1:4180/). Append `?lang=zh` for Chinese or `?l
 ## Editing the homepage
 
 - Edit both language versions in `index.html`. The build fills the `published essays` marker with the latest four published essays.
-- `app.js` handles navigation, language and theme switching, the Figure 1 example, and the controls for six mathematical forms.
-- `form.js` draws the WebGL scenes. Static alternatives live in `assets/art/`. Select a figure title to see the equations. Drag to rotate, double-click to reset, and use the expand control to open the gallery.
+- `app.js` handles navigation, language and theme switching, the Figure 1 example, and the controls for six AI-inspired kinetic works.
+- `form.js` draws the WebGL scenes. Static alternatives live in `assets/art/`. Select a figure title to read the artist’s note. The fourth work uses the 75 edges and transition counts from AuditFlow. Timing and placement are illustrative. Drag to rotate, double-click to reset, and use the expand control to open the gallery.
 - `signature.js`, `motion.js` and `studies.js` control the signatures, glass surfaces and research illustrations. The diagrams illustrate research questions. The operating system’s reduced-motion setting disables automatic animation.
 - `style.css`, `motion.css`, `kinetic.css` and `reading.css` cover layout, interaction, the gallery and typography. Font licenses are included alongside the font files. The essays can use the locally hosted Noto Serif SC segments for characters beyond the homepage font subset.
 - The two CVs, extended paper and technical appendix live in `assets/docs/`.

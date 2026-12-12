@@ -136,14 +136,14 @@
   // A still of the actual geometry is left in place if WebGL is unavailable.
   const canvas=$('.field canvas'), poster=$('.still'), motion=$('#motion');
   const scenes=[
-    {name:['Trefoil knot','三叶结'],file:'trefoil',pose:[.47,.05,.48,.835]},
-    {name:['Lorenz attractor','洛伦兹吸引子'],file:'lorenz',pose:[-.15,-.22,.23,.81]},
-    {name:['Möbius strip','莫比乌斯带'],file:'mobius',pose:[.75,.32,.45,.952]},
-    {name:['Harmonic rose','谐波花面'],file:'bloom',pose:[-.72,.09,.07,.735]},
-    {name:['Interference','干涉波面'],file:'wave',pose:[-.88,.32,.055,.88]},
-    {name:['Double helix','双螺旋'],file:'helix',pose:[.22,.17,.405,.873]}
+    {name:['Attention','注意力之花'],file:'attention',pose:[-0.68,-0.08,0.26,0.834]},
+    {name:['Descent','梯度下降'],file:'descent',pose:[-1.01,0.32,-0.04,0.866]},
+    {name:['Denoising','去噪'],file:'denoise',pose:[-0.86,0.13,0.36,0.74]},
+    {name:['Audit paths','审计路径'],file:'audit',pose:[0.19,-0.21,0.22,0.92]},
+    {name:['RoPE','旋转编码'],file:'rotary',pose:[0.36,-0.3,0.25,0.855]},
+    {name:['Policy flow','策略流'],file:'policy',pose:[0.16,0.21,0.32,0.85]}
   ];
-  const order=[3,4,5,0,1,2];
+  const order=[0,1,2,3,4,5];
   let scene=order[0],figure=null,active=true,time=0,last=0,rx=0,ry=0,raf=0,pointer=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let playing=!reduced.matches;
@@ -151,7 +151,7 @@
   // Lens coordinates are relative to the field. The hit area and refractive
   // pass share a radius measured in fractions of the field width.
   const field=$('.field'), lens=$('#lens'), glass=$('#glass');
-  const lensOrigins=[{x:.759,y:.654},{x:.668,y:.617},{x:.736,y:.626},{x:.69,y:.564},{x:.703,y:.593},{x:.693,y:.397}];
+  const lensOrigins=[{x:.708,y:.588},{x:.68,y:.626},{x:.684,y:.526},{x:.662,y:.609},{x:.715,y:.442},{x:.658,y:.547}];
   const opt={...lensOrigins[scene],r:.144,vx:0,vy:0};
   let enabled=true,grab=null,spring=0;
   let flight=null,parts=scenes.map((_,i)=>+(i===scene)),aperture=1,drop=null;
@@ -353,9 +353,9 @@
     if(!figure)return;
     travel(performance.now());
     const [x,y,z,size]=scenes[scene].pose;
-    const wobble=[.14,.075,.14,.095,.084,.062][scene];
+    const wobble=[.085,.075,.068,.10,.065,.07][scene];
     const zoom=size-(size-.716)*Math.min(1,Math.hypot(rx,ry)*1.8);
-    const depth=scene===5?.035:scene===4?.07:.115;
+    const depth=.05;
     figure.render(scene,x+rx+breeze.x+wobble*Math.sin(time*.46),y+ry+breeze.y+wobble*Math.sin(time*.36),
       z+depth*Math.sin(time*.285),zoom,dark(),visibleLens(),parts,time,entrance);
   };
