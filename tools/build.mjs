@@ -151,7 +151,7 @@ function verseLines(html){
     const words=new Intl.Segmenter('zh-CN',{granularity:'word'});
     const lines=body.split(/<br>\n?/).map((line,i)=>{
       // Keep whole words together at the balance point on narrow screens.
-      const paired=!line.includes('，')&&!line.includes('&')
+      const paired=!/，./.test(line)&&!line.includes('&')
         ? Array.from(words.segment(line),part=>part.isWordLike&&part.segment.length>1
           ? '<span class="word">'+part.segment+'</span>' : part.segment).join('')
         : line.replace(/^([^，]+，)(.+)$/, '$1<span class="echo">$2</span>');
