@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 220">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102c43"/><stop offset="1" stop-color="#589694"/></linearGradient>
+  <path id="sea" d="M-80 133q45 -8 93 0t93 0t93 0t93 0t93 0t93 0"/>
+  <g id="swell"><use xlink:href="#sea"/><use xlink:href="#sea" transform="translate(7 5)"/><use xlink:href="#sea" transform="translate(14 10)"/><use xlink:href="#sea" transform="translate(21 15)"/></g>
+ </defs>
+ <path d="M0 0h360v220H0Z" fill="url(#sky)"/>
+ <circle cx="241" cy="70" r="33" fill="#f1d49c"/>
+ <path d="M0 106q38 -2 84 9t98 6l65 -9 38 6 75 -21v124H0Z" fill="#153e50"/>
+ <g stroke="#80b3af" stroke-width="1.4" fill="none"><use xlink:href="#swell"/><use xlink:href="#swell" x="28" y="20"/><use xlink:href="#swell" x="-37" y="40"/><use xlink:href="#swell" x="-9" y="60"/><use xlink:href="#swell" x="19" y="80"/></g>
+ <path d="M92 145l53 1-10 8h-33zm30-6V61q-5 39-29 78zm5 0V87l18 52Z" fill="#f5e9d6"/>
+ <path stroke="#f5dab4" stroke-width="1.8" d="M223 129l38 -2m-31 10 22 -1m-26 9 26 1m-18 9 16 1m-20 8 18 1m-11 9 10 -1"/>
+</svg>

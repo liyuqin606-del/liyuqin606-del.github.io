@@ -69,3 +69,32 @@ test('AuditFlow ships its interactive page and on-demand video with the paper',t
   assert.match(demo,/AuditFlow-1080p\.mp4/);
   assert.ok(fs.statSync(path.join(out,'auditflow/AuditFlow-1080p.mp4')).size>0);
 });
+
+test('a leading photograph is shared by the index and article without changing the verse',t=>{
+  const d=fixture(t),out=path.join(fixture(t),'site');
+  const src='/assets/blog/in-the-superlative.jpg';
+  const body='![题图]('+src+')\n\n第一行，后半句。\\\n第二行——\n\n末段。';
+  fs.writeFileSync(path.join(d,'verse.md'),article(body,'layout: verse'));
+  build({out,postsDir:d});
+  const html=fs.readFileSync(path.join(out,'blog/verse/index.html'),'utf8');
+  const idx=fs.readFileSync(path.join(out,'blog/index.html'),'utf8');
+  const prose=html.match(/<div class="prose">([\s\S]*?)<\/div>/)[1];
+  assert.ok(idx.includes('class="front" href="/blog/verse/"'));
+  assert.ok(idx.includes('src="'+src+'"'));
+  assert.ok(html.includes('property="og:image"'));
+  assert.equal(html.split('src="'+src+'"').length,2);
+  assert.doesNotMatch(prose,/<img/);
+  assert.equal(prose.match(/<br>/g)?.length,1);
+  assert.equal(prose.replace(/<[^>]*>|\s/g,''),'第一行，后半句。第二行——末段。');
+  assert.ok(fs.existsSync(path.join(out,'reader.js')));
+});
+
+test('ordinary images stay in the text, and a one-post blog has no empty archive',t=>{
+  const d=fixture(t),out=path.join(fixture(t),'site');
+  fs.writeFileSync(path.join(d,'plain.md'),article('开篇。\n\n![题图](/assets/blog/holding-on-is-everything.png)'));
+  build({out,postsDir:d});
+  const html=fs.readFileSync(path.join(out,'blog/plain/index.html'),'utf8');
+  assert.match(html,/<div class="prose"><p>开篇。<\/p>\s*<p><img/);
+  assert.doesNotMatch(html,/id="lightbox"/);
+  assert.doesNotMatch(fs.readFileSync(path.join(out,'blog/index.html'),'utf8'),/class="archive"/);
+});

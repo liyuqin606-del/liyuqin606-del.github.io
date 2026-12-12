@@ -27,7 +27,7 @@ for(const type of ['math_inline','math_inline_double','math_block','math_block_e
   };
 }
 
-export function renderArticle(body){
+export function renderArticle(body,{separateCover=false}={}){
   const env={};const tokens=md.parse(body,env);const toc=[];let section=0,sub=0;
   for(let i=0;i<tokens.length;i++){
     const token=tokens[i];
@@ -41,7 +41,8 @@ export function renderArticle(body){
     if(number){const prefix=new token.constructor('text','',0);prefix.content=`${number}　`;tokens[i+1].children.unshift(prefix);}
     toc.push({id,text,level,number});
   }
-  return {html:md.renderer.render(tokens,md.options,env),toc:toc.filter(t=>t.level<=3)};
+  const cover=separateCover?pullCover(tokens):null;
+  return {cover,html:md.renderer.render(tokens,md.options,env),toc:toc.filter(t=>t.level<=3)};
 }
 
 export function readPosts(directory,{preview=false,today=day()}={}){
@@ -62,8 +63,8 @@ export function readPosts(directory,{preview=false,today=day()}={}){
     if(!Array.isArray(tags)||tags.some(t=>typeof t!=='string'))throw new Error(`tags 须为文字列表：${file}`);
     const summary=data.summary??'';
     if(typeof summary!=='string')throw new Error(`summary 须为文字：${file}`);
-    const rendered=renderArticle(content);
-    posts.push({slug,title:data.title.trim(),date,tags,summary,body:content,...rendered,minutes:Math.max(1,Math.ceil([...content.replace(/\s/g,'')].length/400)),preview:data.published!==true});
+    const rendered=renderArticle(content,{separateCover:true});
+    posts.push({slug,verse:data.layout==='verse',title:data.title.trim(),date,tags,summary,body:content,...rendered,minutes:Math.max(1,Math.ceil([...content.replace(/\s/g,'')].length/400)),preview:data.published!==true});
   }
   return posts.sort((a,b)=>b.date.localeCompare(a.date)||a.slug.localeCompare(b.slug));
 }
@@ -79,7 +80,7 @@ const header=active=>`<a class="skip" href="#main">跳至正文</a>
  </div>
 </header>`;
 const footer=()=>`<footer class="wrap"><span>© ${day().slice(0,4)} 李昱嵚</span><a href="/blog/feed.xml">RSS 订阅</a><a href="#top">回到顶部<svg class="icon i-up" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a></footer>`;
-function shell({title,description,url,active,content,math=false,noindex=false}){
+function shell({title,description,url,active,content,cover,math=false,noindex=false}){
   const name=title===NAME?NAME:title+' · '+NAME;
   return `<!doctype html>
 <html id="top" lang="zh-CN">
@@ -94,6 +95,7 @@ function shell({title,description,url,active,content,math=false,noindex=false}){
 <meta property="og:title" content="${escape(name)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${SITE+url}">
+${cover?`<meta property="og:image" content="${SITE+escape(cover.src)}"><meta property="og:image:alt" content="${escape(cover.alt)}">`:''}
 <link rel="canonical" href="${SITE+url}">
 ${noindex?'<meta name="robots" content="noindex,nofollow">':''}
 <link rel="icon" href="/assets/mark.svg">
@@ -126,31 +128,111 @@ function homepage(posts){
     .replace(/(src|href)="([a-z]+\.(?:js|css))"/g,(_,attr,file)=>attr+'="'+asset(file)+'"');
 }
 
-function indexPage(posts){
-  return shell({title:NAME,description:'李昱嵚的中文随笔。关于学习、研究与日常。',url:'/blog/',active:'index',content:`
-    <div class="mast">
-      <div class="role">李昱嵚的中文随笔</div>
-      <h1>清枫玉林</h1><p>关于学习、研究与日常。把值得记下的念头，慢慢写下来。</p>
-    </div>
-    ${posts.length?entries(posts):'<p>00 篇随笔</p>'}`});
+// A standalone image at the beginning of an essay doubles as its cover.
+// Pull it from the parser's tokens so the image never appears twice.
+function pullCover(tokens){
+  const [begin,inline,end]=tokens;
+  if(begin?.type!=='paragraph_open'||end?.type!=='paragraph_close'||inline?.children?.length!==1)return null;
+  const img=inline.children[0];
+  if(img.type!=='image')return null;
+  const src=img.attrGet('src');
+  if(!/^\/assets\/blog\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png)$/.test(src))return null;
+  if(!fs.existsSync(path.join(ROOT,src)))throw new Error('找不到题图 '+src);
+  tokens.splice(0,3);
+  const small=src.replace(/\.(png|jpe?g)$/,'.webp');
+  return {src,alt:img.content,thumb:fs.existsSync(path.join(ROOT,small))?small:src};
 }
 
+// Keep explicit verse breaks in the document. On a narrow measure, the
+// second half of a paired line can hang under the opening phrase.
+function verseLines(html){
+  return html.replace(/^<p>(.*?)<\/p>/s,(original,body)=>{
+    if(/<(?!br>)/.test(body))return original;
+    const words=new Intl.Segmenter('zh-CN',{granularity:'word'});
+    const lines=body.split(/<br>\n?/).map((line,i)=>{
+      // Keep whole words together at the balance point on narrow screens.
+      const paired=!line.includes('，')&&!line.includes('&')
+        ? Array.from(words.segment(line),part=>part.isWordLike&&part.segment.length>1
+          ? '<span class="word">'+part.segment+'</span>' : part.segment).join('')
+        : line.replace(/^([^，]+，)(.+)$/, '$1<span class="echo">$2</span>');
+      return `<span class="verse-line" style="--order:${Math.min(i,10)}">${paired}</span>`;
+    });
+    return '<p class="stanza">'+lines.join('<br>\n')+'</p>';
+  });
+}
+const arrow='<svg class="long-arrow" width="46" height="14" viewBox="0 0 46 14" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M0 7h44m-7-6 7 6-7 6"/></svg>';
+const dateLine=p=>`<time datetime="${p.date}">${p.date.replaceAll('-','.')}</time>`;
+const journalArt={
+  'life-in-four-seasons':'/assets/blog/seasons.svg',
+  'towards-ithaca':'/assets/blog/ithaca.svg'
+};
+function vignette(p,front=false){
+  const src=p.cover?.thumb||journalArt[p.slug];
+  return src?`<span class="plate"><img src="${escape(src)}" alt="" ${front?'fetchpriority="high"':'loading="lazy"'}></span>`:'';
+}
+function latest(p){
+  const art=vignette(p,true);
+  return `<a class="front${art?'':' type-only'}" href="/blog/${p.slug}/">
+    <div class="front-text">
+      <div class="dateline"><span>${p.preview?'本地预览':'最新随笔'}</span>${dateLine(p)}</div>
+      <h2>${escape(p.title)}</h2>
+      ${p.summary?`<p>${escape(p.summary)}</p>`:''}
+      <div class="read-more">阅读全文 ${arrow}</div>
+    </div>${art}
+  </a>`;
+}
+function archive(posts){
+  if(!posts.length)return '';
+  return `<section class="archive" aria-labelledby="archive-title">
+    <div class="archive-head"><h2 id="archive-title">往期随笔</h2><span aria-hidden="true"></span><a href="/blog/feed.xml" aria-label="RSS 订阅"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a></div>
+    <div class="shelf">${posts.map(p=>`
+    <a class="shelf-link" href="/blog/${p.slug}/">
+      ${vignette(p)}
+      <div class="book"><h3>${escape(p.title)}</h3><div class="when">${dateLine(p)}<span>${p.minutes} 分钟</span></div></div>
+      <p>${escape(p.summary)}</p>${arrow}
+    </a>`).join('')}</div>
+  </section>`;
+}
+function indexPage(posts){
+  return shell({title:NAME,description:'李昱嵚的中文随笔。关于学习、研究与日常。',url:'/blog/',active:'index',cover:posts[0]?.cover,content:`
+    <h1 class="reader-only">清枫玉林 · 李昱嵚的中文随笔</h1>
+    ${posts.length?latest(posts[0])+archive(posts.slice(1)):'<p>00 篇随笔</p>'}`});
+}
+
+function coverPlate(post){
+  const {cover}=post;
+  if(!cover)return '';
+  return `<a class="plate cover" href="${escape(cover.src)}" aria-label="放大题图" aria-haspopup="dialog">
+    <img fetchpriority="high" src="${escape(cover.thumb)}" alt="${escape(cover.alt)}">
+    <span class="magnify"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4H4v4.5m16 0V4h-4.5M4 15.5V20h4.5m7 0H20v-4.5"/></svg></span>
+  </a>`;
+}
 function articlePage(post,next){
   const toc=post.toc.length?`<details class="contents" open><summary>本篇目录</summary>
     <nav aria-label="文章目录">${post.toc.map(t=>`<a class="toc-level-${t.level}" href="#${t.id}">${t.number}　${escape(t.text)}</a>`).join('')}</nav></details>`:'';
-  return shell({title:post.title,description:post.summary||post.title+'，李昱嵚的随笔。',url:'/blog/'+post.slug+'/',math:true,noindex:post.preview,content:`
-    <article class="essay">
-      <a class="role" href="/blog/">${post.preview?'本地排版预览 · 不会发布':'清枫玉林 &nbsp; / &nbsp; 随笔'}</a>
-      <h1>${escape(post.title)}</h1>
-      <div class="byline">李昱嵚 &nbsp; · &nbsp; <time datetime="${post.date}">${post.date.replaceAll('-','.')}</time> &nbsp; · &nbsp; 约 ${post.minutes} 分钟</div>
-      ${post.summary?`<p class="lead">${escape(post.summary)}</p>`:''}
-      ${toc}
-      <div class="prose">${post.html}</div>
-      <nav aria-label="其他随笔">
-        <a href="/blog/"><svg class="icon i-prev" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.8 5-7 7 7 7"/></svg> 全部随笔</a>
-        ${next?`<a href="/blog/${next.slug}/">${escape(next.title)} <svg class="icon i-next" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>`:''}
+  return shell({title:post.title,description:post.summary||post.title+'，李昱嵚的随笔。',url:'/blog/'+post.slug+'/',cover:post.cover,math:true,noindex:post.preview,content:`
+    <article class="essay spread${post.verse?' verse':''}">
+      <div class="pages">
+      <header class="folio">
+        <a class="dateline" href="/blog/"><span>${post.preview?'本地排版预览 · 不会发布':'随笔'}</span>${dateLine(post)}</a>
+        <h1${[...post.title].length>8?' class="extended-title"':''}>${escape(post.title)}</h1>
+        <div class="byline">李昱嵚 <span>约 ${post.minutes} 分钟</span></div>
+        ${coverPlate(post)}
+        ${!post.verse&&post.summary?`<p class="standfirst">${escape(post.summary)}</p>`:''}
+      </header>
+      <div class="leaf">
+        ${toc}
+        <div class="prose">${post.verse?verseLines(post.html):post.html}</div>
+        <div class="colophon" aria-hidden="true"><svg viewBox="0 0 52 16" width="52" height="16"><path d="M10 8h32M26 1q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7Z" stroke="currentColor" stroke-width=".8" fill="currentColor"/><circle cx="3" cy="8" r="1.2" fill="currentColor"/><circle cx="49" cy="8" r="1.2" fill="currentColor"/></svg></div>
+      </div>
+      </div>
+      <nav class="other" aria-label="其他随笔">
+        <a href="/blog/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.8 5-7 7 7 7"/></svg> 全部随笔</a>
+        ${next?`<a href="/blog/${next.slug}/"><span>接着读</span>${escape(next.title)} ${arrow}</a>`:''}
       </nav>
-    </article>`});
+    </article>
+    ${post.cover?`<dialog id="lightbox" aria-label="文章题图"><form method="dialog"><button class="tool" aria-label="关闭大图" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><img alt="${escape(post.cover.alt)}"></dialog>`:''}
+    <script defer src="${asset('reader.js')}"></script>`});
 }
 
 function aboutPage(){
@@ -172,7 +254,7 @@ export function build({out=path.join(ROOT,'_site'),postsDir=path.join(ROOT,'cont
   fs.rmSync(blog,{recursive:true,force:true});
   const write=(relative,text)=>{const dest=path.join(out,relative);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,text);};
   write('index.html',homepage(posts.filter(p=>!p.preview)));
-  for(const f of ['style.css','motion.css','kinetic.css','reading.css','app.js','form.js','motion.js','signature.js','studies.js','robots.txt','.nojekyll'])fs.copyFileSync(path.join(ROOT,f),path.join(out,f));
+  for(const f of ['style.css','motion.css','kinetic.css','reading.css','reader.js','app.js','form.js','motion.js','signature.js','studies.js','robots.txt','.nojekyll'])fs.copyFileSync(path.join(ROOT,f),path.join(out,f));
   for(const name of ['index.html','AuditFlow-1080p.mp4']){
     fs.mkdirSync(path.join(out,'auditflow'),{recursive:true});
     fs.copyFileSync(path.join(ROOT,'auditflow',name),path.join(out,'auditflow',name));
