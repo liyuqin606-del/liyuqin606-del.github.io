@@ -35,3 +35,23 @@ test('empty collection is honest and rebuild removes withdrawn articles',t=>{
   const d=fixture(t),out=path.join(fixture(t),'site');const file=path.join(d,'withdraw.md');fs.writeFileSync(file,article());build({out,postsDir:d});fs.unlinkSync(file);build({out,postsDir:d});
   assert.ok(!fs.existsSync(path.join(out,'blog/withdraw')));assert.match(fs.readFileSync(path.join(out,'blog/index.html'),'utf8'),/00 篇随笔/);
 });
+
+test('the homepage lists the four newest public essays and keeps their permalinks',t=>{
+  const d=fixture(t),out=path.join(fixture(t),'site');
+  for(let i=1;i<=5;i++){
+    fs.writeFileSync(path.join(d,'note-'+i+'.md'),article().replace('09-01','09-0'+i));
+  }
+  fs.writeFileSync(path.join(d,'unpublished.md'),article().replace('published: true','published: false'));
+  build({out,postsDir:d});
+  const home=fs.readFileSync(path.join(out,'index.html'),'utf8');
+  assert.deepEqual([...home.matchAll(/class="entry" href="\/blog\/([^/]+)\//g)].map(m=>m[1]),['note-5','note-4','note-3','note-2']);
+  assert.doesNotMatch(home,/unpublished|<!-- published essays -->/);
+  for(const listing of ['blog/index.html','sitemap.xml','blog/feed.xml']){
+    const content=fs.readFileSync(path.join(out,listing),'utf8');
+    assert.match(content,/\/blog\/note-1\//);
+    assert.doesNotMatch(content,/unpublished/);
+  }
+  for(const [,file] of home.matchAll(/(?:src|href)="\/([a-z]+\.(?:js|css))\?v=/g)){
+    assert.ok(fs.existsSync(path.join(out,file)),file);
+  }
+});

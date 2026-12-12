@@ -1,0 +1,115 @@
+/* The figure moves into a native dialog, retaining its viewing angle. */
+#theatre{
+ --stage-width:min(94vw,calc((84dvh - 134px)*1.27),1220px);
+ inset:0;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;
+ margin:0;padding:0;border:0;border-radius:0;overflow-y:auto;
+ background:radial-gradient(ellipse at 51% 45%,var(--paper) 34%,color-mix(in srgb,var(--paper) 94%,var(--accent))),var(--paper);
+ color:var(--ink);
+}
+#theatre[open]{display:grid;grid-template-rows:auto 1fr auto;justify-items:center}
+#theatre::backdrop{background:var(--paper)}
+.theatre-top{display:flex;align-items:center;justify-content:space-between;width:min(92%,1440px);padding-block:clamp(14px,2.5vh,34px) 0}
+.theatre-title{font:italic 440 clamp(23px,2.2vw,32px)/1.15 var(--display);letter-spacing:-.02em}
+:lang(zh-CN) .theatre-title{font:400 clamp(18px,2vw,24px)/1.3 var(--han);letter-spacing:.05em}
+#leave-stage{height:40px;width:40px;position:relative}
+#stage{align-self:center;max-width:100%;min-width:0}
+#stage .exhibit{margin:0 auto;width:max(min(92vw,360px),var(--stage-width));max-width:100vw}
+#stage .field canvas{touch-action:none}
+#stage figcaption{margin:2px auto 0}
+.theatre-bottom{max-width:98vw;padding:clamp(14px,2.4vh,30px) 0 max(env(safe-area-inset-bottom),2.8vh);text-align:center}
+.thumbnails{display:flex;justify-content:center;gap:clamp(5px,1vw,20px)}
+.thumbnails button{width:clamp(38px,12.8vw,min(10vh,88px));position:relative;opacity:.66;border-radius:50%;transition:opacity .38s,transform .55s var(--ease)}
+.thumbnails img{width:100%;display:block;aspect-ratio:620/488;pointer-events:none}
+.thumbnails button:hover,.thumbnails button:focus-visible,.thumbnails [aria-pressed=true]{transform:translateY(-3px);opacity:1}
+.thumbnails button:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--accent);bottom:-6px;left:calc(50% - 2px);transform:scale(0);transition:transform .48s var(--spring)}
+.thumbnails [aria-pressed=true]:after{transform:scale(1)}
+.instructions{margin:19px 12px 0;color:var(--light);font:15px/1.6 var(--body)}
+html[lang=zh-CN] .instructions{font:13px/1.8 var(--han);letter-spacing:.045em}
+[data-theme=dark] .thumbnails img,[data-theme=dark] .field .still{filter:brightness(1.58) saturate(.86)}
+[data-theme=dark] #lens.fallback{background-blend-mode:screen}
+#expand .icon{width:16px;height:16px}
+#math-note .equations{overflow-wrap:anywhere}
+@media(max-width:1020px){
+ .instrument{gap:3px}
+ .playback .tool{width:35px}
+ .instrument .figure-label,:lang(zh-CN) .instrument .figure-label{min-width:166px;padding-inline:8px;font-size:17px}
+}
+@media(min-width:761px) and (max-width:844px),(max-width:390px){
+ .instrument{padding:4px;gap:2px}
+ .instrument .playback{padding-left:2px}
+ .playback .tool{width:33px}
+ .instrument .figure-label,:lang(zh-CN) .instrument .figure-label{font-size:16px;min-width:155px;gap:6px;padding-inline:6px}
+}
+@media(max-width:360px){
+ .instrument .figure-label,:lang(zh-CN) .instrument .figure-label{font-size:15px;min-width:139px;padding-inline:4px;gap:6px}
+ .playback .tool{width:29px}
+ #number{font-size:13px}
+ .playback .icon{height:15px;width:15px}
+}
+@media(max-width:540px){
+ .theatre-top{padding-top:max(env(safe-area-inset-top),16px);width:88%}
+ .instructions{max-width:88vw;font-size:14px;text-wrap:balance}
+ .theatre-bottom{padding-bottom:max(env(safe-area-inset-bottom),5vh)}
+ #stage .exhibit{width:99vw}
+ #stage .field{margin-bottom:24px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #theatre{--stage-width:calc((100dvh - 77px)*1.27)}
+ #theatre[open]{display:flex;align-items:center;justify-content:center;padding:5px}
+ .theatre-title,.instructions{display:none}
+ .theatre-top{position:absolute;top:9px;right:12px;width:auto;padding:0;z-index:3}
+ .theatre-bottom{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:2;padding:0}
+ .thumbnails{flex-direction:column;gap:7px}
+ .thumbnails button{width:min(10vh,61px)}
+ .thumbnails button:after{left:-4px;bottom:45%}
+ #stage .exhibit{max-width:calc(100vw - 128px);width:max(311px,var(--stage-width))}
+}
+#theatre .instrument .tool:not(#glass){background:none;box-shadow:none;transform:none}
+#theatre .instrument .tool#glass:not([aria-pressed=true]){background:none;box-shadow:none}
+.theatre-title{white-space:nowrap}
+@media (max-height:740px) and (min-width:761px) and (orientation:landscape){
+ #theatre{--stage-width:calc((100dvh - 216px)*1.27)}
+ .theatre-top{padding-top:11px}
+ .theatre-bottom{padding-block:10px}
+ .thumbnails button{width:58px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #theatre{--stage-width:calc((100dvh - 77px)*1.27)}
+ .thumbnails button{width:min(10vh,61px)}
+}
+.study .thumb{isolation:isolate;aspect-ratio:340/220}
+.study-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transition:transform .6s var(--ease)}
+.study .thumb.ready img{visibility:hidden}
+.study:hover .study-art{transform:scale(1.035)}
+.thumb button{position:absolute;inset:0;width:100%;height:100%;color:var(--accent)}
+.thumb .toggle-figure svg{position:absolute;top:2px;right:0;width:14px;height:14px;opacity:0;transition:opacity .3s ease}
+.thumb:focus-within .toggle-figure svg,.thumb:hover .toggle-figure svg,.toggle-figure[aria-pressed=false] svg{opacity:1}
+.toggle-figure[aria-pressed=false] .bars,.toggle-figure[aria-pressed=true] .triangle{display:none}
+@media(prefers-reduced-motion:reduce){.study:hover .study-art{transform:none}}
+@media print{.study .thumb.ready img{visibility:visible}.study-art{display:none}}
+.demo-more{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:15px}
+@media(max-width:760px){.study .resources{row-gap:3px}}
+/* Keep the trailing glass highlight inside its track during resize. */
+.navigation,.instrument{overflow:clip;overflow-clip-margin:3px}
+.study .toggle-figure svg{top:1px;right:1px;width:20px;height:20px;padding:3px;border:1px solid var(--edge);border-radius:50%;background:var(--film);box-shadow:var(--cap-in),0 2px 5px var(--shade);transition:opacity .28s var(--ease),scale .38s var(--spring)}
+.study .toggle-figure:active svg{scale:.83}
+@media(max-width:760px){.study .toggle-figure svg{top:-6px;right:-1px;width:17px;height:17px}}
+@media(prefers-reduced-motion:reduce){.study .toggle-figure:active svg{scale:1}}
+/* Fine tapered rule, drawn once per hover. Keep the text baseline stationary. */
+#writing .entry h3,#projects .project h3{position:relative;justify-self:start;translate:none}
+#writing .entry h3::after,#projects .project h3::after{
+ content:"";position:absolute;left:0;bottom:-3px;width:100%;height:1.6px;
+ background:linear-gradient(95deg,var(--accent),var(--accent) 72%,#c78a45);
+ clip-path:polygon(0 47%,17% 6%,75% 18%,100% 58%,69% 87%,18% 100%);
+ transform:scaleX(0);transform-origin:100% 50%;transition:transform .35s var(--ease);
+}
+#projects .project h3::after{width:calc(100% - 18px)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #writing .entry:is(:hover,:focus-visible) h3::after,#projects .project:is(:hover,:focus-visible) h3::after{
+  transform:scaleX(1);transform-origin:0 50%;transition-duration:.54s;
+ }
+ #writing .entry:is(:hover,:focus-visible) .i-out path,#projects .project:is(:hover,:focus-visible) .i-out path{
+  animation:trace-arrow .55s var(--ease) both;
+ }
+}
+@keyframes trace-arrow{0%{stroke-dasharray:52;stroke-dashoffset:52}100%{stroke-dasharray:52;stroke-dashoffset:0}}

@@ -1,0 +1,15 @@
+:root{--han:'Songti SC','SimSun','STSong',Han,'Noto Serif SC','Noto Serif CJK SC','Source Han Serif SC',serif}
+.essay .contents{margin:2em 0;padding-block:1em;border-block:1px solid var(--rule)}
+.contents summary{cursor:pointer;color:var(--accent)}
+.essay .contents nav{display:grid;justify-content:start;margin:12px 0 0;gap:6px;padding:0;border:0}
+.contents .toc-level-3{padding-left:2em}
+.essay .prose h2,.essay .prose h3{font:500 1.28em/1.6 var(--han);letter-spacing:.015em;margin:1.75em 0 .75em}
+.essay .prose h3{font-size:1.15em}
+.prose a{text-decoration:underline;text-underline-offset:.2em}
+.prose .katex-display{overflow:auto hidden;padding:.3em 0}
+.numbered-equation{display:flex;align-items:center;gap:1em}
+.numbered-equation .katex-display{flex:1}
+.prose .footnotes,.equation-number{font-size:.9em;color:var(--light)}
+.prose pre{overflow:auto;margin:1.2em 0}
+.readerbar .liquid{overflow:clip;overflow-clip-margin:3px}
+@media print{.essay nav,.contents{display:none}}

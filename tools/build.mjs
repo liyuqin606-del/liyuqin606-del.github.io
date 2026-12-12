@@ -68,28 +68,98 @@ export function readPosts(directory,{preview=false,today=day()}={}){
   return posts.sort((a,b)=>b.date.localeCompare(a.date)||a.slug.localeCompare(b.slug));
 }
 
-const header=active=>`<a class="skip-link" href="#main">跳至正文</a><header class="book-header page"><a class="book-brand" href="/blog/">清枫玉林<span>李昱嵚的随笔</span></a><nav aria-label="博客导航"><a href="/blog/" ${active==='index'?'aria-current="page"':''}>文章</a><a href="/blog/about/" ${active==='about'?'aria-current="page"':''}>关于</a><a href="/?lang=zh">学术主页 <span aria-hidden="true">↗</span></a></nav></header>`;
-const footer=()=>`<footer class="book-footer page"><span>© ${day().slice(0,4)} 李昱嵚 · 清枫玉林</span><div><a href="/blog/feed.xml">RSS 订阅</a><a href="#top">回到页首 ↑</a></div></footer>`;
+const header=active=>`<a class="skip" href="#main">跳至正文</a>
+<header class="header">
+ <div class="wrap topbar readerbar">
+ <a href="/blog/" class="brand"><svg class="logo" viewBox="0 0 92 66" xmlns="http://www.w3.org/2000/svg" fill="none" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">
+<g stroke="#191d23" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-6 45 33)">
+<path d="M4 24C15 15 28 7 29 12C30 18 18 34 22 36C26 40 47 17 50 11C46 22 25 71 13 55C6 45 54 33 68 17C80 3 65 5 59 15C52 25 46 46 36 49C28 50 35 38 48 42C64 47 70 52 88 43"/>
+</g></svg>清枫玉林</a>
+ <nav class="liquid" aria-label="随笔导航"><a href="/blog/" ${active==='index'?'aria-current="page"':''}>文章</a><a href="/blog/about/" ${active==='about'?'aria-current="page"':''}>关于</a><a href="/#writing">主页<svg class="icon i-out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></nav><button class="tool drop" id="theme" type="button" aria-label="Switch to dark mode" data-en="Switch to dark mode" data-zh="切换到深色模式"><svg class="icon i-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.06A9 9 0 0 1 10.94 3.1a9 9 0 1 0 9.96 9.96Z"/></svg><svg class="icon i-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+ </div>
+</header>`;
+const footer=()=>`<footer class="wrap"><span>© ${day().slice(0,4)} 李昱嵚</span><a href="/blog/feed.xml">RSS 订阅</a><a href="#top">回到顶部<svg class="icon i-up" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a></footer>`;
 function shell({title,description,url,active,content,math=false,noindex=false}){
-  const pageTitle=title===NAME?NAME:`${title} · ${NAME}`;
-  return `<!doctype html><html lang="zh-CN" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f2"><title>${escape(pageTitle)}</title><meta name="description" content="${escape(description)}"><meta property="og:type" content="${math?'article':'website'}"><meta property="og:title" content="${escape(pageTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${SITE+url}"><link rel="canonical" href="${SITE+url}">${noindex?'<meta name="robots" content="noindex,nofollow">':''}<link rel="icon" href="/assets/favicon.svg"><link rel="alternate" type="application/rss+xml" title="清枫玉林" href="/blog/feed.xml"><link rel="stylesheet" href="${asset('assets/blog-fonts/fonts.css')}"><link rel="stylesheet" href="${asset('blog.css')}">${math?'<link rel="stylesheet" href="/assets/katex/katex.min.css">':''}</head><body>${header(active)}${content}${footer()}</body></html>`;
+  const name=title===NAME?NAME:title+' · '+NAME;
+  return `<!doctype html>
+<html id="top" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escape(name)} · 李昱嵚</title>
+<meta name="author" content="Yuqin Li">
+<meta name="theme-color" content="#faf9f5">
+<meta name="description" content="${escape(description)}">
+<meta property="og:type" content="${math?'article':'website'}">
+<meta property="og:title" content="${escape(name)}">
+<meta property="og:description" content="${escape(description)}">
+<meta property="og:url" content="${SITE+url}">
+<link rel="canonical" href="${SITE+url}">
+${noindex?'<meta name="robots" content="noindex,nofollow">':''}
+<link rel="icon" href="/assets/mark.svg">
+<link rel="alternate" type="application/rss+xml" title="清枫玉林" href="/blog/feed.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yl-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="${asset('assets/blog-fonts/fonts.css')}">
+<link rel="stylesheet" href="${asset('style.css')}">
+<link rel="stylesheet" href="${asset('motion.css')}">
+<link rel="stylesheet" href="${asset('reading.css')}">
+${math?'<link rel="stylesheet" href="/assets/katex/katex.min.css">':''}
+<script defer src="${asset('app.js')}"></script>
+<script defer src="${asset('motion.js')}"></script>
+</head><body>${header(active)}
+<main id="main" class="wrap blog">${content}</main>
+${footer()}</body></html>`;
+}
+
+function entries(posts){
+  return `<div class="entries" lang="zh-CN">${posts.map(p=>`
+  <a class="entry" href="/blog/${p.slug}/">
+    <time datetime="${p.date}">${p.date.replaceAll('-','.')}</time>
+    <h3>${escape(p.title)}</h3><p>${escape(p.summary)}</p>
+    <svg class="icon i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg>
+  </a>`).join('')}</div>`;
+}
+
+function homepage(posts){
+  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+  return html.replace('<!-- published essays -->',()=>entries(posts.slice(0,4)))
+    .replace(/(src|href)="([a-z]+\.(?:js|css))"/g,(_,attr,file)=>attr+'="'+asset(file)+'"');
 }
 
 function indexPage(posts){
-  let years='';
-  for(const year of [...new Set(posts.map(p=>p.date.slice(0,4)))]){
-    years+=`<section class="year-group" aria-label="${year}年随笔"><h3 class="year-label">${year}</h3><div>${posts.filter(p=>p.date.startsWith(year)).map(p=>`<article class="essay-row"><div class="essay-date"><time datetime="${p.date}">${p.date.slice(5).replace('-',' · ')}</time></div><div><h4><a href="/blog/${p.slug}/">${escape(p.title)}</a></h4>${p.summary?`<p>${escape(p.summary)}</p>`:''}<div class="essay-tags">${p.tags.map(escape).join(' / ')}</div></div><span class="essay-arrow" aria-hidden="true">↗</span></article>`).join('')}</div></section>`;
-  }
-  const empty=`<div class="blank-page"><span class="blank-folio" aria-hidden="true">—</span><div><h3>此处，留待落笔。</h3><p>第一篇随笔，留给下一个值得记下的念头。</p></div></div>`;
-  return shell({title:NAME,description:'李昱嵚的中文随笔。关于学习、研究与日常。',url:'/blog/',active:'index',content:`<main id="main" class="page"><section class="book-opening"><div><p class="eyebrow">李昱嵚 · 中文随笔</p><h1>清枫玉林</h1></div><div class="opening-note"><p>关于学习、研究与日常。</p><p>把值得记下的念头，<br>慢慢写下来。</p></div></section><section class="essays" aria-labelledby="essays-title"><div class="section-rule"><h2 id="essays-title">篇目</h2><span>${String(posts.length).padStart(2,'0')} 篇随笔</span></div>${posts.length?years:empty}</section></main>`});
+  return shell({title:NAME,description:'李昱嵚的中文随笔。关于学习、研究与日常。',url:'/blog/',active:'index',content:`
+    <div class="mast">
+      <div class="role">李昱嵚的中文随笔</div>
+      <h1>清枫玉林</h1><p>关于学习、研究与日常。把值得记下的念头，慢慢写下来。</p>
+    </div>
+    ${posts.length?entries(posts):'<p>00 篇随笔</p>'}`});
 }
 
-function articlePage(post){
-  const toc=post.toc.length?`<aside class="contents"><details open><summary>本篇目录</summary><nav aria-label="文章目录">${post.toc.map(t=>`<a class="toc-level-${t.level}" href="#${t.id}"><span>${t.number}</span>${escape(t.text)}</a>`).join('')}</nav></details></aside>`:'<aside class="contents" aria-hidden="true"></aside>';
-  return shell({title:post.title,description:post.summary||`${post.title}，李昱嵚的随笔。`,url:`/blog/${post.slug}/`,math:true,noindex:post.preview,content:`<main id="main" class="reading-layout page">${toc}<article class="reading"><header class="article-heading">${post.preview?'<p class="preview-note">本地排版预览 · 不会发布</p>':'<p class="eyebrow">清枫玉林 · 随笔</p>'}<h1>${escape(post.title)}</h1><p class="article-meta"><span>李昱嵚</span><time datetime="${post.date}">${post.date.replaceAll('-',' / ')}</time><span>约 ${post.minutes} 分钟</span></p>${post.summary?`<p class="article-deck">${escape(post.summary)}</p>`:''}</header><div class="prose">${post.html}</div><footer class="article-ending"><span aria-hidden="true">❧</span><p>${post.tags.map(escape).join(' / ')}</p><a href="/blog/">← 全部随笔</a></footer></article></main>`});
+function articlePage(post,next){
+  const toc=post.toc.length?`<details class="contents" open><summary>本篇目录</summary>
+    <nav aria-label="文章目录">${post.toc.map(t=>`<a class="toc-level-${t.level}" href="#${t.id}">${t.number}　${escape(t.text)}</a>`).join('')}</nav></details>`:'';
+  return shell({title:post.title,description:post.summary||post.title+'，李昱嵚的随笔。',url:'/blog/'+post.slug+'/',math:true,noindex:post.preview,content:`
+    <article class="essay">
+      <a class="role" href="/blog/">${post.preview?'本地排版预览 · 不会发布':'清枫玉林 &nbsp; / &nbsp; 随笔'}</a>
+      <h1>${escape(post.title)}</h1>
+      <div class="byline">李昱嵚 &nbsp; · &nbsp; <time datetime="${post.date}">${post.date.replaceAll('-','.')}</time> &nbsp; · &nbsp; 约 ${post.minutes} 分钟</div>
+      ${post.summary?`<p class="lead">${escape(post.summary)}</p>`:''}
+      ${toc}
+      <div class="prose">${post.html}</div>
+      <nav aria-label="其他随笔">
+        <a href="/blog/"><svg class="icon i-prev" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.8 5-7 7 7 7"/></svg> 全部随笔</a>
+        ${next?`<a href="/blog/${next.slug}/">${escape(next.title)} <svg class="icon i-next" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>`:''}
+      </nav>
+    </article>`});
 }
 
-function aboutPage(){return shell({title:'关于这里',description:'清枫玉林，李昱嵚的中文随笔。',url:'/blog/about/',active:'about',content:`<main id="main" class="page about-page"><p class="eyebrow">清枫玉林</p><h1>关于这里</h1><div class="prose"><p>这里是李昱嵚的中文随笔，记录学习、研究与日常中的所见所思。</p><p>学术背景与研究方向，收录在<a href="/?lang=zh">个人主页</a>。这里留给文字本身。</p><h2>保持联系</h2><p>可以通过 <a href="/blog/feed.xml">RSS</a> 订阅新文章，也可以<a href="mailto:7805250202@csu.edu.cn">写信给我</a>。</p></div></main>`});}
+function aboutPage(){
+  return shell({title:'关于这里',description:'清枫玉林，李昱嵚的中文随笔。',url:'/blog/about/',active:'about',
+    content:`<div class="essay"><div class="role">清枫玉林</div><h1>关于这里</h1>
+<div class="prose"><p>这里是李昱嵚的中文随笔，记录学习、研究与日常中的所见所思。</p>
+<p>学术背景与研究方向，收录在<a href="/">个人主页</a>。这里留给文字本身。</p>
+<p>可以通过 <a href="/blog/feed.xml">RSS</a> 订阅新文章，也可以<a href="mailto:7805250202@csu.edu.cn">写信给我</a>。</p></div></div>`});
+}
 
 function rss(posts){return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>清枫玉林</title><link>${SITE}/blog/</link><description>李昱嵚的中文随笔</description><language>zh-CN</language><atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>${posts.map(p=>`<item><title>${escape(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid><pubDate>${new Date(p.date+'T00:00:00+08:00').toUTCString()}</pubDate><description>${escape(p.summary||p.title)}</description></item>`).join('')}</channel></rss>`;}
 
@@ -101,17 +171,18 @@ export function build({out=path.join(ROOT,'_site'),postsDir=path.join(ROOT,'cont
   const blog=path.join(out,'blog');
   fs.rmSync(blog,{recursive:true,force:true});
   const write=(relative,text)=>{const dest=path.join(out,relative);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,text);};
-  for(const f of ['index.html','styles.css','script.js','figure.css','figure.js','blog.css','robots.txt','.nojekyll'])fs.copyFileSync(path.join(ROOT,f),path.join(out,f));
+  write('index.html',homepage(posts.filter(p=>!p.preview)));
+  for(const f of ['style.css','motion.css','kinetic.css','reading.css','app.js','form.js','motion.js','signature.js','studies.js','robots.txt','.nojekyll'])fs.copyFileSync(path.join(ROOT,f),path.join(out,f));
   fs.cpSync(path.join(ROOT,'assets'),path.join(out,'assets'),{recursive:true});
   const kd=path.join(out,'assets/katex');fs.mkdirSync(kd,{recursive:true});
   fs.copyFileSync(path.join(ROOT,'node_modules/katex/dist/katex.min.css'),path.join(kd,'katex.min.css'));
   fs.cpSync(path.join(ROOT,'node_modules/katex/dist/fonts'),path.join(kd,'fonts'),{recursive:true});
   fs.copyFileSync(path.join(ROOT,'node_modules/katex/LICENSE'),path.join(kd,'LICENSE'));
   write('blog/index.html',indexPage(posts));write('blog/about/index.html',aboutPage());write('blog/feed.xml',rss(posts.filter(p=>!p.preview)));
-  for(const p of posts)write(`blog/${p.slug}/index.html`,articlePage(p));
+  posts.forEach((p,i)=>write(`blog/${p.slug}/index.html`,articlePage(p,posts.length>1?posts[(i+1)%posts.length]:null)));
   const urls=['/','/blog/','/blog/about/',...posts.filter(p=>!p.preview).map(p=>`/blog/${p.slug}/`)];
   write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u=>`<url><loc>${SITE+u}</loc></url>`).join('')}</urlset>`);
-  write('404.html',shell({title:'这一页尚未写下',description:'页面不存在。',url:'/404.html',noindex:true,content:'<main id="main" class="page about-page"><p class="eyebrow">404</p><h1>这一页尚未写下。</h1><p><a href="/blog/">回到清枫玉林 →</a></p></main>'}));
+  write('404.html',shell({title:'这一页尚未写下',description:'页面不存在。',url:'/404.html',noindex:true,content:'<div class="essay"><p class="role">404</p><h1>这一页尚未写下。</h1><p><a href="/blog/">回到清枫玉林 →</a></p></div>'}));
   console.log(`Built ${posts.length} article(s) → ${out}`);
   return posts;
 }
