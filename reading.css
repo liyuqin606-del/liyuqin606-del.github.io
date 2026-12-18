@@ -185,3 +185,74 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
  .reading-progress,.magnify,.read-more,#lightbox,.other{display:none!important}
  .front,.shelf-link,.folio{break-inside:avoid}
 }
+/* Journal ornaments */
+.medallion,.flourish{--foil:var(--copper);display:block;pointer-events:none;color:var(--accent);overflow:visible}
+.medallion{width:100%;height:auto}
+.filaments{stroke-opacity:.77}
+.invitation{display:grid;grid-template-columns:minmax(0,1fr) 36%;gap:3%;align-items:center}
+.invitation .medallion{width:95%;justify-self:center}
+.archive-head>span{display:flex;align-items:center;justify-content:center;background:none;height:auto}
+.archive-head>span:before,.archive-head>span:after,.colophon:before,.colophon:after{content:'';height:1px;flex:1;background:var(--rule)}
+.flourish{width:min(35%,180px);opacity:.78}
+.cover-art{margin-top:32px}
+.cover-art img{height:auto}
+.colophon{gap:9px;margin-top:1.9em}
+.colophon .medallion{width:82px}
+.colophon:before,.colophon:after{max-width:42px;background:linear-gradient(to right,transparent,var(--copper));opacity:.62}
+.colophon:after{transform:rotate(180deg)}
+.journal-about{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 42%;gap:6%;min-height:calc(100svh - var(--bar) - 260px)}
+.journal-about .essay{max-width:33em}
+.journal-about .medallion{width:109%;margin-left:-4%}
+.journal-about .prose{font-size:clamp(16px,1.35vw,19px);letter-spacing:.025em}
+.journal-about .prose a{text-decoration-color:var(--rule);text-underline-offset:.25em}
+@media(max-width:955px){
+  .journal-about{grid-template-columns:minmax(0,1fr) 37%;gap:4%}
+  .invitation{grid-template-columns:minmax(0,1fr) 32%}
+}
+@media(max-width:760px){
+  .invitation{grid-template-columns:minmax(0,1fr) min(33%,142px)}
+  .flourish{width:min(100%,120px)}
+  .journal-about{display:flex;flex-direction:column-reverse;gap:28px;justify-content:flex-end;min-height:0}
+  .journal-about .medallion{width:min(73%,300px);margin:0}
+  .colophon .medallion{width:72px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes orbit{to{rotate:360deg}}
+  @keyframes unveil{from{opacity:0;scale:.86;rotate:-23deg}}
+  @keyframes unfold{from{scale:.25 1;opacity:0}}
+  .satellite{animation:orbit 46s linear infinite}
+  .journal-about .filaments{animation:orbit 148s linear infinite}
+  .filaments,.satellite{transform-origin:0 0}
+  .medallion{animation:unveil 1.1s var(--ease) both}
+  .flourish{animation:unfold .9s .13s var(--ease) both}
+  .front .filaments{transition:rotate 1.4s var(--ease)}
+  .front:is(:hover,:focus-visible) .filaments{rotate:22deg}
+  .journal-about .essay{animation:book-open .72s var(--ease) backwards}
+}
+@media print{.medallion,.flourish{display:none}}
+/* Native cross-document transitions. Theme changes use their own circular reveal. */
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-turn]{--step:1}
+  :root[data-turn=back]{--step:-1}
+  :root[data-turn] .header{view-transition-name:journal-head}
+  .plate[data-flight]{view-transition-name:journal-art}
+  :root[data-turn]::view-transition{background:var(--paper)}
+  :root[data-turn]::view-transition-group(journal-head){z-index:3;animation-duration:0s}
+  :root[data-turn]::view-transition-old(journal-head){display:none}
+  :root[data-turn]::view-transition-new(journal-head){animation:none;mix-blend-mode:normal}
+  :root[data-turn]::view-transition-group(journal-art){
+    z-index:2;animation-duration:.57s;animation-timing-function:cubic-bezier(.22,.72,.14,1);
+    overflow:clip;border-radius:3px
+  }
+  :root[data-turn]::view-transition-new(journal-art),:root[data-turn]::view-transition-old(journal-art){
+    height:100%;width:100%;object-fit:cover;animation-duration:.48s
+  }
+  @keyframes journal-out{to{opacity:0;transform:translateX(calc(-13px * var(--step)))}}
+  @keyframes journal-in{from{opacity:0;transform:translate(calc(25px * var(--step)),5px)}}
+  :root[data-turn]::view-transition-old(root){animation:journal-out .22s ease-out both}
+  :root[data-turn]::view-transition-new(root){animation:journal-in .48s .065s var(--ease) both}
+  :root[data-arrived] :is(.front-text,.front .plate,.folio .plate,.folio .dateline,.folio h1,.folio .byline,.leaf .prose,.journal-about .essay){animation:none}
+  :root[data-arrived] .verse .stanza+p,:root[data-arrived] .verse-line{animation:none}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

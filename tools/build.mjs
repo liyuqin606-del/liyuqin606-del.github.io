@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {medallion,flourish} from './ornaments.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -100,7 +101,10 @@ ${cover?`<meta property="og:image" content="${SITE+escape(cover.src)}"><meta pro
 ${noindex?'<meta name="robots" content="noindex,nofollow">':''}
 <link rel="icon" href="/assets/mark.svg">
 <link rel="alternate" type="application/rss+xml" title="清枫玉林" href="/blog/feed.xml">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('yl-theme')||'light'}catch{}</script>
+<script>
+try{document.documentElement.dataset.theme=localStorage.getItem('yl-theme')||'light'}catch{}
+if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')document.documentElement.dataset.arrived='';
+</script>
 <link rel="stylesheet" href="${asset('assets/blog-fonts/fonts.css')}">
 <link rel="stylesheet" href="${asset('style.css')}">
 <link rel="stylesheet" href="${asset('motion.css')}">
@@ -108,6 +112,7 @@ ${noindex?'<meta name="robots" content="noindex,nofollow">':''}
 ${math?'<link rel="stylesheet" href="/assets/katex/katex.min.css">':''}
 <script defer src="${asset('app.js')}"></script>
 <script defer src="${asset('motion.js')}"></script>
+<script defer src="${asset('reader.js')}"></script>
 </head><body>${header(active)}
 <main id="main" class="wrap blog">${content}</main>
 ${footer()}</body></html>`;
@@ -176,15 +181,19 @@ function latest(p){
     <div class="front-text">
       <div class="dateline"><span>${p.preview?'本地预览':'最新随笔'}</span>${dateLine(p)}</div>
       <h2>${escape(p.title)}</h2>
-      ${p.summary?`<p>${escape(p.summary)}</p>`:''}
-      <div class="read-more">阅读全文 ${arrow}</div>
+      <div class="invitation">
+        <div>${p.summary?`<p>${escape(p.summary)}</p>`:''}
+          <div class="read-more">阅读全文 ${arrow}</div>
+        </div>
+        ${medallion(p.slug)}
+      </div>
     </div>${art}
   </a>`;
 }
 function archive(posts){
   if(!posts.length)return '';
   return `<section class="archive" aria-labelledby="archive-title">
-    <div class="archive-head"><h2 id="archive-title">往期随笔</h2><span aria-hidden="true"></span><a href="/blog/feed.xml" aria-label="RSS 订阅"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a></div>
+    <div class="archive-head"><h2 id="archive-title">往期随笔</h2><span aria-hidden="true">${flourish}</span><a href="/blog/feed.xml" aria-label="RSS 订阅"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a></div>
     <div class="shelf">${posts.map(p=>`
     <a class="shelf-link" href="/blog/${p.slug}/">
       ${vignette(p)}
@@ -201,7 +210,7 @@ function indexPage(posts){
 
 function coverPlate(post){
   const {cover}=post;
-  if(!cover)return '';
+  if(!cover)return journalArt[post.slug]?`<div class="cover-art">${vignette(post,true)}</div>`:'';
   return `<a class="plate cover" href="${escape(cover.src)}" aria-label="放大题图" aria-haspopup="dialog">
     <img fetchpriority="high" src="${escape(cover.thumb)}" alt="${escape(cover.alt)}">
     <span class="magnify"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4H4v4.5m16 0V4h-4.5M4 15.5V20h4.5m7 0H20v-4.5"/></svg></span>
@@ -223,7 +232,7 @@ function articlePage(post,next){
       <div class="leaf">
         ${toc}
         <div class="prose">${post.verse?verseLines(post.html):post.html}</div>
-        <div class="colophon" aria-hidden="true"><svg viewBox="0 0 52 16" width="52" height="16"><path d="M10 8h32M26 1q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7Z" stroke="currentColor" stroke-width=".8" fill="currentColor"/><circle cx="3" cy="8" r="1.2" fill="currentColor"/><circle cx="49" cy="8" r="1.2" fill="currentColor"/></svg></div>
+        <div class="colophon" aria-hidden="true">${medallion(post.slug)}</div>
       </div>
       </div>
       <nav class="other" aria-label="其他随笔">
@@ -231,16 +240,15 @@ function articlePage(post,next){
         ${next?`<a href="/blog/${next.slug}/"><span>接着读</span>${escape(next.title)} ${arrow}</a>`:''}
       </nav>
     </article>
-    ${post.cover?`<dialog id="lightbox" aria-label="文章题图"><form method="dialog"><button class="tool" aria-label="关闭大图" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><img alt="${escape(post.cover.alt)}"></dialog>`:''}
-    <script defer src="${asset('reader.js')}"></script>`});
+    ${post.cover?`<dialog id="lightbox" aria-label="文章题图"><form method="dialog"><button class="tool" aria-label="关闭大图" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><img alt="${escape(post.cover.alt)}"></dialog>`:''}`});
 }
 
 function aboutPage(){
   return shell({title:'关于这里',description:'清枫玉林，李昱嵚的中文随笔。',url:'/blog/about/',active:'about',
-    content:`<div class="essay"><div class="role">清枫玉林</div><h1>关于这里</h1>
+    content:`<div class="journal-about"><div class="essay"><div class="role">清枫玉林</div><h1>关于这里</h1>
 <div class="prose"><p>这里是李昱嵚的中文随笔，记录学习、研究与日常中的所见所思。</p>
 <p>学术背景与研究方向，收录在<a href="/">个人主页</a>。这里留给文字本身。</p>
-<p>可以通过 <a href="/blog/feed.xml">RSS</a> 订阅新文章，也可以<a href="mailto:7805250202@csu.edu.cn">写信给我</a>。</p></div></div>`});
+<p>可以通过 <a href="/blog/feed.xml">RSS</a> 订阅新文章，也可以<a href="mailto:7805250202@csu.edu.cn">写信给我</a>。</p></div></div>${medallion(null,true)}</div>`});
 }
 
 function rss(posts){return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>清枫玉林</title><link>${SITE}/blog/</link><description>李昱嵚的中文随笔</description><language>zh-CN</language><atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>${posts.map(p=>`<item><title>${escape(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid><pubDate>${new Date(p.date+'T00:00:00+08:00').toUTCString()}</pubDate><description>${escape(p.summary||p.title)}</description></item>`).join('')}</channel></rss>`;}

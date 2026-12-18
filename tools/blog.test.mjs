@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {renderArticle,readPosts,build} from './build.mjs';
+import {medallion} from './ornaments.mjs';
 const fixture=(t)=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'qingfeng-test-'));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));return d;};
 const article=(body='正文。',meta='')=>`---\ntitle: "测试文章"\ndate: "2026-09-01"\npublished: true\n${meta}\n---\n\n${body}`;
 test('LaTeX renders server-side, headings have anchors, footnotes round-trip',()=>{
@@ -82,6 +83,8 @@ test('a leading photograph is shared by the index and article without changing t
   assert.ok(idx.includes('class="front" href="/blog/verse/"'));
   const about=fs.readFileSync(path.join(out,'blog/about/index.html'),'utf8');
   for(const [page,href,current] of [[idx,'/blog/','page'],[html,'/blog/','location'],[about,'/blog/about/','page']]){
+    assert.equal(page.match(/src="\/reader\.js\?v=/g)?.length,1);
+    assert.equal(page.match(/class="medallion"/g)?.length,1);
     const nav=page.match(/<nav class="liquid"[^>]*>(.*?)<\/nav>/s)[1];
     assert.equal(nav.match(/aria-current=/g)?.length,1);
     assert.ok(nav.includes('href="'+href+'" aria-current="'+current+'"'));
@@ -103,4 +106,16 @@ test('ordinary images stay in the text, and a one-post blog has no empty archive
   assert.match(html,/<div class="prose"><p>开篇。<\/p>\s*<p><img/);
   assert.doesNotMatch(html,/id="lightbox"/);
   assert.doesNotMatch(fs.readFileSync(path.join(out,'blog/index.html'),'utf8'),/class="archive"/);
+});
+
+test('the essay ornaments are decorative, deterministic and distinct',()=>{
+  const slugs=['memories-that-never-happened','in-the-superlative','holding-on-is-everything',
+    'life-in-four-seasons','the-feast-is-ending','towards-ithaca'];
+  const marks=slugs.map(slug=>medallion(slug));
+  assert.equal(new Set(marks).size,slugs.length);
+  assert.equal(marks[0],medallion(slugs[0]));
+  for(const svg of [...marks,medallion('future-post'),medallion(null,true)]){
+    assert.match(svg,/aria-hidden="true"/);
+    assert.doesNotMatch(svg,/NaN|undefined|Infinity|<script/);
+  }
 });
