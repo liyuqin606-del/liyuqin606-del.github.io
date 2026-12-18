@@ -70,7 +70,7 @@ html[lang=zh-CN] .spread h1{font:555 clamp(34px,3.3vw,48px)/1.38 var(--han);lett
 html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
 .byline{font-size:15px;letter-spacing:.03em}
 .byline>span{font-size:14px}
-.standfirst{font:17px/1.95 var(--han);letter-spacing:.035em;max-width:21em;color:var(--text);margin-top:1.55em;text-wrap:pretty}
+.standfirst{font:17px/1.95 var(--han);letter-spacing:.035em;max-width:21em;color:var(--text);margin-top:1.55em;text-wrap:balance}
 .cover{margin-top:35px;cursor:zoom-in;width:fit-content;max-width:100%}
 .cover img{height:auto;max-height:min(45svh,450px);width:auto;max-width:100%;object-fit:contain}
 .magnify,#lightbox .tool{display:grid;place-items:center;border-radius:50%;color:white;background:#10181652;border:1px solid #ffffff4d;box-shadow:inset 0 1px 2px #ffffff45,0 3px 10px #1111;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -78,6 +78,7 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
 .magnify svg{width:17px;height:17px}
 .leaf{min-width:0;padding-top:1px}
 .leaf .prose{font:400 clamp(17px,1.35vw,19px)/2.02 var(--body);letter-spacing:.036em;line-break:strict;text-wrap:pretty}
+.leaf .prose p em{white-space:nowrap}
 .leaf .prose>p:last-child{margin-bottom:0}
 .verse .stanza{font-size:1.02em;line-height:2.23;container-type:inline-size}
 .verse-line{display:inline-block;max-width:100%;vertical-align:top;text-wrap:balance}
