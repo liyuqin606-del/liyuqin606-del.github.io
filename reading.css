@@ -185,24 +185,24 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
  .reading-progress,.magnify,.read-more,#lightbox,.other{display:none!important}
  .front,.shelf-link,.folio{break-inside:avoid}
 }
-/* Journal ornaments */
-.medallion,.flourish{--foil:var(--copper);display:block;pointer-events:none;color:var(--accent);overflow:visible}
-.medallion{width:100%;height:auto}
-.filaments{stroke-opacity:.77}
-.invitation{display:grid;grid-template-columns:minmax(0,1fr) 36%;gap:3%;align-items:center}
-.invitation .medallion{width:95%;justify-self:center}
+/* Natural forms in the margins */
+.nautilus,.tide{display:block;pointer-events:none;width:100%;height:auto}
+.invitation{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:4%;align-items:center}
+.invitation .nautilus{width:94%;justify-self:center}
 .archive-head>span{display:flex;align-items:center;justify-content:center;background:none;height:auto}
-.archive-head>span:before,.archive-head>span:after,.colophon:before,.colophon:after{content:'';height:1px;flex:1;background:var(--rule)}
-.flourish{width:min(35%,180px);opacity:.78}
+.archive-head>span:before,.archive-head>span:after{content:'';height:1px;flex:1;background:var(--rule)}
+.tide{color:var(--accent);opacity:.76}
+.archive-head .tide{width:min(38%,170px)}
 .cover-art{margin-top:32px}
-.cover-art img{height:auto}
-.colophon{gap:9px;margin-top:1.9em}
-.colophon .medallion{width:82px}
-.colophon:before,.colophon:after{max-width:42px;background:linear-gradient(to right,transparent,var(--copper));opacity:.62}
-.colophon:after{transform:rotate(180deg)}
+.cover-art img{height:auto;aspect-ratio:360 / 220}
+.cover[style]{width:min(100%,calc(var(--print-ratio) * min(45svh,450px)));aspect-ratio:var(--print-ratio)}
+.cover[style] img{width:100%;height:100%}
+@media(max-width:955px){.cover[style]{width:min(100%,calc(var(--print-ratio) * 60svh))}}
+.colophon{margin-top:2.25em}
+.colophon .tide{width:142px}
 .journal-about{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 42%;gap:6%;min-height:calc(100svh - var(--bar) - 260px)}
 .journal-about .essay{max-width:33em}
-.journal-about .medallion{width:109%;margin-left:-4%}
+.journal-about .nautilus{width:98%;justify-self:center}
 .journal-about .prose{font-size:clamp(16px,1.35vw,19px);letter-spacing:.025em}
 .journal-about .prose a{text-decoration-color:var(--rule);text-underline-offset:.25em}
 @media(max-width:955px){
@@ -211,27 +211,24 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
 }
 @media(max-width:760px){
   .invitation{grid-template-columns:minmax(0,1fr) min(33%,142px)}
-  .flourish{width:min(100%,120px)}
+  .archive-head .tide{width:min(100%,124px)}
   .journal-about{display:flex;flex-direction:column-reverse;gap:28px;justify-content:flex-end;min-height:0}
-  .journal-about .medallion{width:min(73%,300px);margin:0}
-  .colophon .medallion{width:72px}
+  .journal-about .nautilus{width:min(64%,270px)}
+  .colophon .tide{width:119px}
 }
 @media(prefers-reduced-motion:no-preference){
-  @keyframes orbit{to{rotate:360deg}}
-  @keyframes unveil{from{opacity:0;scale:.86;rotate:-23deg}}
-  @keyframes unfold{from{scale:.25 1;opacity:0}}
-  .satellite{animation:orbit 46s linear infinite}
-  .journal-about .filaments{animation:orbit 148s linear infinite}
-  .filaments,.satellite{transform-origin:0 0}
-  .medallion{animation:unveil 1.1s var(--ease) both}
-  .flourish{animation:unfold .9s .13s var(--ease) both}
-  .front .filaments{transition:rotate 1.4s var(--ease)}
-  .front:is(:hover,:focus-visible) .filaments{rotate:22deg}
+  @keyframes drift-shell{from{transform:translateY(-1.5%) rotate(-3deg)}to{transform:translateY(1.5%) rotate(3deg)}}
+  @keyframes unveil{from{opacity:0;scale:.92;rotate:-13deg}}
+  @keyframes unfold{from{scale:.36 1;opacity:0}}
+  .nautilus{animation:unveil 1s var(--ease) backwards}
+  .journal-about .nautilus{animation:unveil 1s var(--ease) backwards,drift-shell 9s ease-in-out infinite alternate}
+  .tide{animation:unfold .9s .13s var(--ease) backwards}
+  .front .nautilus{transition:transform 1.2s var(--ease)}
+  .front:is(:hover,:focus-visible) .nautilus{transform:translateY(-3%) rotate(7deg)}
   .journal-about .essay{animation:book-open .72s var(--ease) backwards}
 }
-@media print{.medallion,.flourish{display:none}}
+@media print{.nautilus,.tide{display:none}}
 /* Native cross-document transitions. Theme changes use their own circular reveal. */
-@view-transition{navigation:auto}
 @media(prefers-reduced-motion:no-preference){
   :root[data-turn]{--step:1}
   :root[data-turn=back]{--step:-1}
@@ -255,4 +252,3 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
   :root[data-arrived] :is(.front-text,.front .plate,.folio .plate,.folio .dateline,.folio h1,.folio .byline,.leaf .prose,.journal-about .essay){animation:none}
   :root[data-arrived] .verse .stanza+p,:root[data-arrived] .verse-line{animation:none}
 }
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

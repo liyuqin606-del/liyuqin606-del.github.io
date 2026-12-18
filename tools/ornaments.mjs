@@ -1,62 +1,74 @@
-// Fine-line figures for the journal. All geometry is produced at build time.
-const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i,i/count)).join('');
-const fix=n=>+n.toFixed(2);
-const spark=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r})" fill="var(--foil)" d="M0 -1Q.08 -.09 .84 0Q.08 .09 0 1Q-.08 .09 -.84 0Q-.08 -.09 0 -1Z"/>`;
-// Combine two angular frequencies. Varying their relative phase traces the ribbons.
-const designs={
-  'memories-that-never-happened':[3,16,3,8,-1,-26],
-  'in-the-superlative':[4,10,3,13,1,24],
-  'holding-on-is-everything':[2,10,1,13,-1,-15],
-  'life-in-four-seasons':[1,8,3,13,-1,-37],
-  'the-feast-is-ending':[5,13,2,11,-1,15],
-  'towards-ithaca':[3,13,4,7,-1,-34]
-};
-const tau=2*Math.PI;
-function ribbon([m,a,n,b,sign],phase,steps){
-  const point=t=>{
-    const r=49+a*Math.cos(m*t+phase)+b*Math.sin(n*t+sign*phase);
-    return [r*Math.cos(t),r*Math.sin(t)];
+// A logarithmic spiral is self-similar. Draw one chamber, then repeat it
+// at decreasing scales. The same construction works at both page sizes.
+const times=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('');
+const round=x=>+x.toFixed(3);
+
+export function nautilus(large=false){
+  const ribs=large?29:23,ratio=.34,step=2*Math.PI/ribs;
+  const point=(x,y,t)=>{
+    const a=step*t,c=Math.cos(a),s=Math.sin(a),k=ratio**(t/ribs);
+    return [(x*c-y*s)*k,(x*s+y*c)*k];
   };
-  const xy=p=>p.map(x=>+x.toFixed(1)).join(' ');
-  let start=point(0);
-  // Fit a quadratic through both endpoints and the sampled midpoint of each arc.
-  return 'M'+xy(start)+'Q'+repeat(steps,(i,t)=>{
-    const mid=point((t+.5/steps)*tau),end=point((t+1/steps)*tau);
-    const control=mid.map((v,j)=>2*v-(start[j]+end[j])/2);
-    start=end;
-    return xy(control)+' '+xy(end)+' ';
-  })+'Z';
-}
-export function medallion(slug,large=false){
-  const design=designs[slug]||[5,12,2,9,1,-32];
-  const tilt=design[5];
-  const coils=repeat(large?27:15,(_,t)=>`<path d="${ribbon(design,t*tau,large?46:32)}"/>`);
-  const dial=large?`<g class="calendar" stroke="currentColor" fill="none" stroke-width=".55">
-    <circle r="102" opacity=".38"/><circle r="111" stroke-dasharray=".55 5.262" opacity=".68"/>
-    <path opacity=".62" d="${repeat(60,(i,t)=>{
-      const x=Math.sin(Math.PI*2*t),y=Math.cos(Math.PI*2*t),r=i%5?105:109;
-      return `M${fix(102*x)} ${fix(102*y)}L${fix(r*x)} ${fix(r*y)}`;
-    })}"/>
-    <circle cx="-102" r="2.2" fill="var(--paper)"/><circle cy="-102" r="2.2" fill="var(--paper)"/>
-  </g>
-  <g class="satellite"><circle cx="0" cy="-111" r="3.8" fill="var(--foil)"/>
-    <circle cx="0" cy="-111" r="6.3" stroke="var(--foil)" fill="none" stroke-width=".5"/>
-  </g>
-  ${spark(111,-51,7)}${spark(121,-46,2.6)}${spark(-106,62,5)}`:'';
-  return `<svg class="medallion" viewBox="${large?'-148 -130 296 260':'-110 -86 220 172'}" aria-hidden="true" focusable="false" fill="none">
-    <defs><linearGradient id="filament" gradientUnits="userSpaceOnUse" x1="-64" y1="-48" x2="64" y2="60"><stop stop-color="currentColor"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="var(--foil)"/></linearGradient></defs>
-    ${dial}
-    <g transform="rotate(${tilt})"><ellipse rx="108" ry="33" stroke="var(--foil)" stroke-width=".85"/>
-      <circle cx="-108" r="2.8" fill="var(--foil)"/><circle cx="108" r="2" fill="var(--foil)"/>
-      <g class="filaments" stroke="url(#filament)" stroke-width="${large ? .59 : 1.25}">${coils}</g>
+  const pair=p=>p.map(round).join(' ');
+  const arc=(t,inward=true)=>{
+    const nodes=[[100,0],[91,-30],[43,-39],[100*ratio,0]];
+    if(!inward)nodes.reverse();
+    const coords=nodes.map(([x,y])=>pair(point(x,y,t)));
+    const first=coords.shift();
+    return (inward?first:'')+'C'+coords.join(' ');
+  };
+  function rim(r,reverse=false){
+    const a=point(r,0,0),b=point(r,0,1),mid=point(r,0,.5);
+    const ctrl=mid.map((v,i)=>2*v-(a[i]+b[i])/2);
+    return 'Q'+pair(ctrl)+' '+pair(reverse?a:b);
+  }
+  const boundary='M'+arc(0)+rim(100*ratio)+arc(1,false)+rim(100,true)+'Z';
+  const lines=large?11:4;
+  const hatch=times(lines,i=>{
+    const t=(i+1)/(lines+1);
+    return `<path d="M${arc(t)}" stroke="#113e3d" opacity="${round(.10+.42*t**3)}" stroke-width="${round(.17+.24*t)}"/>`;
+  });
+  const turn=times(ribs,i=>{
+    const n=ribs-1-i;
+    return `<use href="#chamber" transform="rotate(${round(360*n/ribs)}) scale(${(ratio**(n/ribs)).toFixed(6)})"/>`;
+  });
+  return `<svg class="nautilus" viewBox="-98 -86 196 172" aria-hidden="true" focusable="false" fill="none">
+    <defs>
+      <linearGradient id="nacre" gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="34" y2="-5">
+        <stop stop-color="#133a38"/><stop offset=".17" stop-color="#2e6a66"/>
+        <stop offset=".44" stop-color="#8eaea2"/><stop offset=".69" stop-color="#d6dac1"/>
+        <stop offset=".9" stop-color="#e7cb98"/><stop offset="1" stop-color="#946940"/>
+      </linearGradient>
+      <linearGradient id="relief" x1="0" x2=".22" y1="0" y2="1">
+        <stop stop-color="#092d29" stop-opacity=".38"/><stop offset=".36" stop-color="#fff7df" stop-opacity=".05"/>
+        <stop offset=".75" stop-color="#fff7df" stop-opacity=".25"/><stop offset="1" stop-color="#092d29" stop-opacity=".44"/>
+      </linearGradient>
+      <g id="chamber">
+        <path d="${boundary}" fill="url(#nacre)" stroke="#365956" stroke-width=".52"/>
+        <path d="${boundary}" fill="url(#relief)"/>${hatch}
+        <path d="M${arc(.026)}" stroke="#fff1d4" stroke-width=".94"/>
+        <path d="M${arc(.99)}" stroke="#183a31" stroke-width=".53" opacity=".76"/>
+      </g>
+      <g id="whorl">${turn}</g>
+    </defs>
+    <g transform="translate(-14 -13) rotate(25)">
+      <circle r="3" fill="#bc915a"/>
+      ${times(4,i=>`<use href="#whorl" transform="scale(${(ratio**(3-i)).toFixed(6)})"/>`)}
     </g>
-    <circle r="74" stroke="currentColor" stroke-width=".9" stroke-dasharray=".95 5.51" opacity=".7"/>
-    ${spark(0,0,8)}${spark(58,-47,6)}${spark(66,-42,2.2)}${spark(-55,51,3.7)}
   </svg>`;
 }
 
-export const flourish=`<svg class="flourish" viewBox="-104 -18 208 36" fill="none" aria-hidden="true" focusable="false">
-  <g stroke="currentColor" stroke-width=".85">${repeat(5,(i)=>{
-    const h=4+i*4.5;
-    return `<path d="M-102 0C-62 0 -50 ${-h} -12 0M12 0C50 ${h} 62 0 102 0M-102 0C-61 0 -45 ${h/2} -12 0M12 0C45 ${-h/2} 61 0 102 0"/>`;
-  })}</g>${spark(0,0,10)}</svg>`;
+// The closing line changes with the essay, without moving the text above it.
+export function tide(slug=''){
+  const phase=Array.from(slug).reduce((n,c)=>(n*31+c.charCodeAt(0))%997,0)/997;
+  const peak=round(80+46*phase),height=16+8*phase;
+  const swell=times(7,i=>{
+    const a=i/6;
+    const crest=round(peak+24*a),y=round(-height+19*a);
+    return `<path d="M0 23C43 23 ${crest-37} ${y+14} ${crest} ${y+17}S${crest+17} ${round(43-17*a)} 220 23"/>`;
+  });
+  return `<svg class="tide" viewBox="0 0 220 46" fill="none" aria-hidden="true" focusable="false">
+    <g stroke="currentColor" stroke-width=".92">${swell}</g>
+    <path d="M0 23C70 23 86 41 134 26S177 23 220 23" stroke="var(--copper)" stroke-width="1.25"/>
+  </svg>`;
+}

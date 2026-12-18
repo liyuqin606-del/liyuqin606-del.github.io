@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {medallion,flourish} from './ornaments.mjs';
+import {nautilus,tide} from './ornaments.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -12,6 +12,8 @@ import katex from 'katex';
 export const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const SITE='https://liyuqin606-del.github.io';
 const NAME='清枫玉林';
+// pagereveal can fire before deferred scripts execute, even on a warm cache.
+const pageTurn=fs.readFileSync(path.join(ROOT,'tools/page-turn.js'),'utf8');
 export const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shortHash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,10);
 const asset=file=>`/${file}?v=${shortHash(path.join(ROOT,file))}`;
@@ -105,6 +107,8 @@ ${noindex?'<meta name="robots" content="noindex,nofollow">':''}
 try{document.documentElement.dataset.theme=localStorage.getItem('yl-theme')||'light'}catch{}
 if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')document.documentElement.dataset.arrived='';
 </script>
+<style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<script>${pageTurn}</script>
 <link rel="stylesheet" href="${asset('assets/blog-fonts/fonts.css')}">
 <link rel="stylesheet" href="${asset('style.css')}">
 <link rel="stylesheet" href="${asset('motion.css')}">
@@ -112,7 +116,7 @@ if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')document
 ${math?'<link rel="stylesheet" href="/assets/katex/katex.min.css">':''}
 <script defer src="${asset('app.js')}"></script>
 <script defer src="${asset('motion.js')}"></script>
-<script defer src="${asset('reader.js')}"></script>
+${active==='article'?`<script defer src="${asset('reader.js')}"></script>`:''}
 </head><body>${header(active)}
 <main id="main" class="wrap blog">${content}</main>
 ${footer()}</body></html>`;
@@ -185,7 +189,7 @@ function latest(p){
         <div>${p.summary?`<p>${escape(p.summary)}</p>`:''}
           <div class="read-more">阅读全文 ${arrow}</div>
         </div>
-        ${medallion(p.slug)}
+        ${nautilus()}
       </div>
     </div>${art}
   </a>`;
@@ -193,7 +197,7 @@ function latest(p){
 function archive(posts){
   if(!posts.length)return '';
   return `<section class="archive" aria-labelledby="archive-title">
-    <div class="archive-head"><h2 id="archive-title">往期随笔</h2><span aria-hidden="true">${flourish}</span><a href="/blog/feed.xml" aria-label="RSS 订阅"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a></div>
+    <div class="archive-head"><h2 id="archive-title">往期随笔</h2><span aria-hidden="true">${tide()}</span><a href="/blog/feed.xml" aria-label="RSS 订阅"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.4" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>RSS</a></div>
     <div class="shelf">${posts.map(p=>`
     <a class="shelf-link" href="/blog/${p.slug}/">
       ${vignette(p)}
@@ -208,10 +212,19 @@ function indexPage(posts){
     ${posts.length?latest(posts[0])+archive(posts.slice(1)):'<p>00 篇随笔</p>'}`});
 }
 
+// Reserve the print area before a slow image response so a page turn has a destination.
+const printSizes={
+  'memories-that-never-happened':[1536,1024],
+  'in-the-superlative':[1152,768],
+  'the-feast-is-ending':[1536,1024],
+  'holding-on-is-everything':[1122,1402]
+};
 function coverPlate(post){
   const {cover}=post;
   if(!cover)return journalArt[post.slug]?`<div class="cover-art">${vignette(post,true)}</div>`:'';
-  return `<a class="plate cover" href="${escape(cover.src)}" aria-label="放大题图" aria-haspopup="dialog">
+  const size=printSizes[post.slug];
+  const dimensions=size?` style="--print-ratio:${size[0]/size[1]}"`:'';
+  return `<a class="plate cover"${dimensions} href="${escape(cover.src)}" aria-label="放大题图" aria-haspopup="dialog">
     <img fetchpriority="high" src="${escape(cover.thumb)}" alt="${escape(cover.alt)}">
     <span class="magnify"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4H4v4.5m16 0V4h-4.5M4 15.5V20h4.5m7 0H20v-4.5"/></svg></span>
   </a>`;
@@ -232,7 +245,7 @@ function articlePage(post,next){
       <div class="leaf">
         ${toc}
         <div class="prose">${post.verse?verseLines(post.html):post.html}</div>
-        <div class="colophon" aria-hidden="true">${medallion(post.slug)}</div>
+        <div class="colophon" aria-hidden="true">${tide(post.slug)}</div>
       </div>
       </div>
       <nav class="other" aria-label="其他随笔">
@@ -248,7 +261,7 @@ function aboutPage(){
     content:`<div class="journal-about"><div class="essay"><div class="role">清枫玉林</div><h1>关于这里</h1>
 <div class="prose"><p>这里是李昱嵚的中文随笔，记录学习、研究与日常中的所见所思。</p>
 <p>学术背景与研究方向，收录在<a href="/">个人主页</a>。这里留给文字本身。</p>
-<p>可以通过 <a href="/blog/feed.xml">RSS</a> 订阅新文章，也可以<a href="mailto:7805250202@csu.edu.cn">写信给我</a>。</p></div></div>${medallion(null,true)}</div>`});
+<p>可以通过 <a href="/blog/feed.xml">RSS</a> 订阅新文章，也可以<a href="mailto:7805250202@csu.edu.cn">写信给我</a>。</p></div></div>${nautilus(true)}</div>`});
 }
 
 function rss(posts){return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>清枫玉林</title><link>${SITE}/blog/</link><description>李昱嵚的中文随笔</description><language>zh-CN</language><atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>${posts.map(p=>`<item><title>${escape(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid isPermaLink="true">${SITE}/blog/${p.slug}/</guid><pubDate>${new Date(p.date+'T00:00:00+08:00').toUTCString()}</pubDate><description>${escape(p.summary||p.title)}</description></item>`).join('')}</channel></rss>`;}
