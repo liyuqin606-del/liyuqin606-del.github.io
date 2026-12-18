@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {renderArticle,readPosts,build} from './build.mjs';
-import {nautilus,tide} from './ornaments.mjs';
+import {quantumRose,roseMark} from './ornaments.mjs';
 const fixture=(t)=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'qingfeng-test-'));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));return d;};
 const article=(body='正文。',meta='')=>`---\ntitle: "测试文章"\ndate: "2026-09-01"\npublished: true\n${meta}\n---\n\n${body}`;
 test('LaTeX renders server-side, headings have anchors, footnotes round-trip',()=>{
@@ -86,7 +86,13 @@ test('a leading photograph is shared by the index and article without changing t
     const reveal=page.indexOf("addEventListener('pagereveal',turn)");
     assert.ok(reveal>=0&&reveal<page.indexOf('<link rel="stylesheet"'));
     assert.equal(page.includes('src="/reader.js?v='),page===html);
-    assert.ok(page.includes(page===html?'class="tide"':'class="nautilus"'));
+    assert.ok(page.includes(page===html?'class="rose-mark"':'class="quantum-rose"'));
+    assert.equal(page.includes('src="/assets/blog/quantum-rose.js?v='),page!==html);
+    if(page!==html){
+      const file=page===idx?'quantum-rose-small.webp':'quantum-rose.webp';
+      assert.ok(page.includes('src="/assets/blog/'+file+'"'));
+      assert.ok(fs.existsSync(path.join(out,'assets/blog',file)));
+    }
     const nav=page.match(/<nav class="liquid"[^>]*>(.*?)<\/nav>/s)[1];
     assert.equal(nav.match(/aria-current=/g)?.length,1);
     assert.ok(nav.includes('href="'+href+'" aria-current="'+current+'"'));
@@ -113,11 +119,11 @@ test('ordinary images stay in the text, and a one-post blog has no empty archive
 test('the essay ornaments are decorative, deterministic and distinct',()=>{
   const slugs=['memories-that-never-happened','in-the-superlative','holding-on-is-everything',
     'life-in-four-seasons','the-feast-is-ending','towards-ithaca'];
-  const marks=slugs.map(slug=>tide(slug));
+  const marks=slugs.map(slug=>roseMark(slug));
   assert.equal(new Set(marks).size,slugs.length);
-  assert.equal(marks[0],tide(slugs[0]));
-  for(const svg of [...marks,tide('future-post'),nautilus(),nautilus(true)]){
-    assert.match(svg,/aria-hidden="true"/);
-    assert.doesNotMatch(svg,/NaN|undefined|Infinity|<script/);
+  assert.equal(marks[0],roseMark(slugs[0]));
+  for(const ornament of [...marks,roseMark('future-post'),quantumRose(),quantumRose(true)]){
+    assert.match(ornament,/aria-hidden="true"/);
+    assert.doesNotMatch(ornament,/NaN|undefined|Infinity|<script/);
   }
 });

@@ -186,23 +186,30 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
  .front,.shelf-link,.folio{break-inside:avoid}
 }
 /* Natural forms in the margins */
-.nautilus,.tide{display:block;pointer-events:none;width:100%;height:auto}
+.quantum-rose,.rose-mark{display:block;width:100%;height:auto}
+.quantum-rose{position:relative;isolation:isolate;user-select:none}
+:root:not([data-theme=dark]) .quantum-rose{filter:saturate(.78) hue-rotate(-6deg)}
+.quantum-rose img,.quantum-rose canvas{display:block;width:100%;height:auto;pointer-events:none}
+.quantum-rose canvas{position:absolute;inset:0}
+.quantum-rose:has(canvas:not([hidden])) img{opacity:0}
+.quantum-rose canvas[hidden]{display:none}
 .invitation{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:4%;align-items:center}
-.invitation .nautilus{width:94%;justify-self:center}
+.invitation .quantum-rose{width:100%;justify-self:center}
 .archive-head>span{display:flex;align-items:center;justify-content:center;background:none;height:auto}
 .archive-head>span:before,.archive-head>span:after{content:'';height:1px;flex:1;background:var(--rule)}
-.tide{color:var(--accent);opacity:.76}
-.archive-head .tide{width:min(38%,170px)}
+.rose-mark{color:#3f729e;pointer-events:none}
+[data-theme=dark] .rose-mark{color:#8ed4ff}
+.archive-head .rose-mark{width:min(38%,162px)}
 .cover-art{margin-top:32px}
 .cover-art img{height:auto;aspect-ratio:360 / 220}
 .cover[style]{width:min(100%,calc(var(--print-ratio) * min(45svh,450px)));aspect-ratio:var(--print-ratio)}
 .cover[style] img{width:100%;height:100%}
 @media(max-width:955px){.cover[style]{width:min(100%,calc(var(--print-ratio) * 60svh))}}
 .colophon{margin-top:2.25em}
-.colophon .tide{width:142px}
+.colophon .rose-mark{width:142px}
 .journal-about{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 42%;gap:6%;min-height:calc(100svh - var(--bar) - 260px)}
 .journal-about .essay{max-width:33em}
-.journal-about .nautilus{width:98%;justify-self:center}
+.journal-about .quantum-rose{width:98%;justify-self:center}
 .journal-about .prose{font-size:clamp(16px,1.35vw,19px);letter-spacing:.025em}
 .journal-about .prose a{text-decoration-color:var(--rule);text-underline-offset:.25em}
 @media(max-width:955px){
@@ -211,23 +218,23 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
 }
 @media(max-width:760px){
   .invitation{grid-template-columns:minmax(0,1fr) min(33%,142px)}
-  .archive-head .tide{width:min(100%,124px)}
+  .archive-head .rose-mark{width:min(100%,124px)}
   .journal-about{display:flex;flex-direction:column-reverse;gap:28px;justify-content:flex-end;min-height:0}
-  .journal-about .nautilus{width:min(64%,270px)}
-  .colophon .tide{width:119px}
+  .journal-about .quantum-rose{width:min(64%,270px)}
+  .colophon .rose-mark{width:119px}
 }
 @media(prefers-reduced-motion:no-preference){
-  @keyframes drift-shell{from{transform:translateY(-1.5%) rotate(-3deg)}to{transform:translateY(1.5%) rotate(3deg)}}
-  @keyframes unveil{from{opacity:0;scale:.92;rotate:-13deg}}
-  @keyframes unfold{from{scale:.36 1;opacity:0}}
-  .nautilus{animation:unveil 1s var(--ease) backwards}
-  .journal-about .nautilus{animation:unveil 1s var(--ease) backwards,drift-shell 9s ease-in-out infinite alternate}
-  .tide{animation:unfold .9s .13s var(--ease) backwards}
-  .front .nautilus{transition:transform 1.2s var(--ease)}
-  .front:is(:hover,:focus-visible) .nautilus{transform:translateY(-3%) rotate(7deg)}
+  @keyframes sway{from{transform:rotate(-1.3deg)}to{transform:rotate(1.1deg)}}
+  @keyframes unveil{from{opacity:0;scale:.96;rotate:-4deg}}
+  @keyframes unfold{from{scale:.88;opacity:0}}
+  .quantum-rose{transform-origin:48% 88%;animation:unveil 1s var(--ease) backwards}
+  .journal-about .quantum-rose{animation:unveil 1s var(--ease) backwards,sway 6s ease-in-out infinite alternate}
+  .rose-mark{animation:unfold .9s .13s var(--ease) backwards}
+  .front .quantum-rose{transition:transform 1.2s var(--ease)}
+  .front:is(:hover,:focus-visible) .quantum-rose{transform:translateY(-2%) rotate(1.5deg)}
   .journal-about .essay{animation:book-open .72s var(--ease) backwards}
 }
-@media print{.nautilus,.tide{display:none}}
+@media print{.quantum-rose,.rose-mark{display:none}}
 /* Native cross-document transitions. Theme changes use their own circular reveal. */
 @media(prefers-reduced-motion:no-preference){
   :root[data-turn]{--step:1}
