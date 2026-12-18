@@ -80,6 +80,12 @@ test('a leading photograph is shared by the index and article without changing t
   const idx=fs.readFileSync(path.join(out,'blog/index.html'),'utf8');
   const prose=html.match(/<div class="prose">([\s\S]*?)<\/div>/)[1];
   assert.ok(idx.includes('class="front" href="/blog/verse/"'));
+  const about=fs.readFileSync(path.join(out,'blog/about/index.html'),'utf8');
+  for(const [page,href,current] of [[idx,'/blog/','page'],[html,'/blog/','location'],[about,'/blog/about/','page']]){
+    const nav=page.match(/<nav class="liquid"[^>]*>(.*?)<\/nav>/s)[1];
+    assert.equal(nav.match(/aria-current=/g)?.length,1);
+    assert.ok(nav.includes('href="'+href+'" aria-current="'+current+'"'));
+  }
   assert.ok(idx.includes('src="'+src+'"'));
   assert.ok(html.includes('property="og:image"'));
   assert.equal(html.split('src="'+src+'"').length,2);

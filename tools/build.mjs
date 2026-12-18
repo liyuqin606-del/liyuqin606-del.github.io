@@ -76,7 +76,7 @@ const header=active=>`<a class="skip" href="#main">跳至正文</a>
 <g stroke="#191d23" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-6 45 33)">
 <path d="M4 24C15 15 28 7 29 12C30 18 18 34 22 36C26 40 47 17 50 11C46 22 25 71 13 55C6 45 54 33 68 17C80 3 65 5 59 15C52 25 46 46 36 49C28 50 35 38 48 42C64 47 70 52 88 43"/>
 </g></svg>清枫玉林</a>
- <nav class="liquid" aria-label="随笔导航"><a href="/blog/" ${active==='index'?'aria-current="page"':''}>文章</a><a href="/blog/about/" ${active==='about'?'aria-current="page"':''}>关于</a><a href="/#writing">主页<svg class="icon i-out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></nav><button class="tool drop" id="theme" type="button" aria-label="Switch to dark mode" data-en="Switch to dark mode" data-zh="切换到深色模式"><svg class="icon i-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.06A9 9 0 0 1 10.94 3.1a9 9 0 1 0 9.96 9.96Z"/></svg><svg class="icon i-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+ <nav class="liquid" aria-label="随笔导航"><a href="/blog/" ${active==='index'?'aria-current="page"':active==='article'?'aria-current="location"':''}>文章</a><a href="/blog/about/" ${active==='about'?'aria-current="page"':''}>关于</a><a href="/#writing">主页<svg class="icon i-out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></nav><button class="tool drop" id="theme" type="button" aria-label="Switch to dark mode" data-en="Switch to dark mode" data-zh="切换到深色模式"><svg class="icon i-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13.06A9 9 0 0 1 10.94 3.1a9 9 0 1 0 9.96 9.96Z"/></svg><svg class="icon i-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
  </div>
 </header>`;
 const footer=()=>`<footer class="wrap"><span>© ${day().slice(0,4)} 李昱嵚</span><a href="/blog/feed.xml">RSS 订阅</a><a href="#top">回到顶部<svg class="icon i-up" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></a></footer>`;
@@ -210,7 +210,7 @@ function coverPlate(post){
 function articlePage(post,next){
   const toc=post.toc.length?`<details class="contents" open><summary>本篇目录</summary>
     <nav aria-label="文章目录">${post.toc.map(t=>`<a class="toc-level-${t.level}" href="#${t.id}">${t.number}　${escape(t.text)}</a>`).join('')}</nav></details>`:'';
-  return shell({title:post.title,description:post.summary||post.title+'，李昱嵚的随笔。',url:'/blog/'+post.slug+'/',cover:post.cover,math:true,noindex:post.preview,content:`
+  return shell({title:post.title,description:post.summary||post.title+'，李昱嵚的随笔。',url:'/blog/'+post.slug+'/',active:'article',cover:post.cover,math:true,noindex:post.preview,content:`
     <article class="essay spread${post.verse?' verse':''}">
       <div class="pages">
       <header class="folio">

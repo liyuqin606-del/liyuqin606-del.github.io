@@ -20,8 +20,13 @@
 .reader-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .readerbar .brand{font:570 22px/1.35 var(--han);letter-spacing:.1em;gap:17px}
 .readerbar .logo{width:52px}
-.readerbar nav.liquid{font:14px/1.6 var(--han);padding:10px 22px;gap:27px}
-.readerbar [aria-current]{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+/* Each link is the full hit area and the moving glass follows its bounds. */
+.readerbar nav.liquid{font:14px/1.5 var(--han);padding:4px;gap:0}
+.readerbar nav.liquid>a{display:flex;justify-content:center;min-height:36px;padding-inline:15px;border-radius:inherit}
+[data-theme=dark] .readerbar nav.liquid{--accent:#cbf7e9}
+.readerbar nav.liquid>a[aria-current]{color:var(--accent)}
+.readerbar nav.liquid:not(:has(.meniscus))>a[aria-current]{background:var(--track)}
+.readerbar nav.liquid>a:focus-visible{outline-offset:-2px}
 .blog{padding-block:clamp(32px,4.2vw,70px) clamp(42px,5.5vw,88px)}
 .blog:has(.front){padding-top:clamp(22px,2.7vw,46px)}
 .front{display:grid;grid-template-columns:41% 54%;gap:5%;align-items:center;isolation:isolate}
@@ -123,7 +128,9 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
 @media(max-width:760px){
   .readerbar .brand{font-size:18px;letter-spacing:.05em;gap:9px}
   .readerbar .logo{width:40px}
-  .readerbar nav.liquid{padding:9px 13px;gap:14px;font-size:13px}
+  .readerbar nav.liquid{font-size:13px}
+  .readerbar nav.liquid>a{padding-inline:11px;min-height:34px;gap:4px}
+  .readerbar nav.liquid .icon{width:14px;height:14px}
   .front{grid-template-columns:1fr;gap:28px}
   .front .plate{grid-row:1}
   .front p{font-size:17px;max-width:26em}
@@ -153,14 +160,13 @@ html[lang=zh-CN] .spread h1.extended-title{font-size:clamp(27px,2.85vw,39px)}
   .standfirst{font-size:16px}
 }
 @media(max-width:410px){
- .readerbar nav.liquid{font-size:13px;gap:11px;padding:8px 11px}
+ .readerbar nav.liquid>a{padding-inline:9px}
  .readerbar .brand{font-size:16px}
  .readerbar .logo{width:31px}
  .shelf-link h3{font-size:17px}
  .shelf-link .plate{aspect-ratio:1.22}
 }
 @media(max-width:355px){
- .readerbar nav.liquid{gap:10px;padding:8px 9px}
  .shelf-link h3{font-size:16px}
  .when{font-size:12px}
 }

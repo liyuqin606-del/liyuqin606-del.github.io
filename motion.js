@@ -77,6 +77,7 @@
     shade.className='meniscus';shade.setAttribute('aria-hidden','true');
     group.prepend(shade);
     const links=group.matches('.resources,.social'), toggle=group.matches('.order');
+    const reader=group.matches('.readerbar nav');
     let cursor=null,focus=null,active=null,frame=0,last=0,showing=false;
     const state=[0,0,0,0],delta=[0,0,0,0],goal=[0,0,0,0];
     function paint(){
@@ -86,22 +87,31 @@
       shade.style.transform='translate3d('+(x-w/2)+'px,'+(y-h/2)+'px,0) scale('+(1+stretch)+','+(1-.43*stretch)+')';
     }
     function advance(now){
-      const dt=Math.max(.001,Math.min(.031,((now-last)||16.67)/1000));
+      const elapsed=Math.max(.001,((now-last)||16.67)/1000);
+      const dt=Math.min(.031,elapsed);
       last=now;frame=0;
       let drift=0;
       for(let i=0;i<4;i++){
         const d=goal[i]-state[i];
-        const k=i<2?355:452,b=i<2?29:31;
-        const a=(k*d-b*delta[i]);
-        delta[i]+=a*dt;
-        state[i]+=delta[i]*dt;
+        if(reader){
+          // Use the elapsed time even when glass compositing skips frames.
+          // Exact critically damped motion keeps velocity through reversals.
+          const rate=i<2?26:30,decay=Math.exp(-rate*elapsed);
+          const travel=(delta[i]-rate*d)*elapsed;
+          state[i]=goal[i]+(travel-d)*decay;
+          delta[i]=(delta[i]-rate*travel)*decay;
+        }else{
+          const k=i<2?355:452,b=i<2?29:31;
+          delta[i]+=(k*d-b*delta[i])*dt;
+          state[i]+=delta[i]*dt;
+        }
         drift+=Math.abs(d)+Math.abs(delta[i])*.05;
       }
       paint();
       if(drift>.09&&!motion.matches)frame=requestAnimationFrame(advance);
       else {state.splice(0,4,...goal);delta.fill(0);paint()}
     }
-    function update(){
+    function update(snap=false){
       const next=toggle?group.querySelector('[aria-pressed=true]'):
         cursor||focus||group.querySelector('[aria-current]');
       if(!next||!next.getClientRects().length){
@@ -111,20 +121,20 @@
       const pad=links?Math.min(10,innerWidth*.024):0;
       goal[0]=b.left+b.width*.5-base.left;goal[1]=b.top+b.height*.5-base.top;
       goal[2]=b.width+pad*2;goal[3]=b.height+(links?2:0);
-      if(!showing||motion.matches){
+      if(snap||!showing||motion.matches){
         delta.fill(0);state.splice(0,4,...goal);
-        if(!motion.matches){state[2]*=.78;state[3]*=.86}
+        if(!motion.matches&&!reader){state[2]*=.78;state[3]*=.86}
         paint();
       }
       active=next;showing=true;
       shade.style.opacity='1';shade.dataset.on=next.id||next.hash||'';
-      if(!motion.matches&&!frame){last=performance.now();frame=requestAnimationFrame(advance)}
+      if(!snap&&!motion.matches&&!frame){last=performance.now();frame=requestAnimationFrame(advance)}
     }
     group.querySelectorAll('a,button').forEach(el=>{
       el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){cursor=el;update()}});
       el.addEventListener('pointerdown',()=>{cursor=el;update()});
       el.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){cursor=null;update()}});
-      el.addEventListener('focus',()=>{if(el.matches(':focus-visible')){focus=el;update()}});
+      el.addEventListener('focus',()=>{if(el.matches(':focus-visible')){if(reader)cursor=null;focus=el;update()}});
       el.addEventListener('blur',()=>{focus=null;update()});
     });
     group.addEventListener('pointerleave',()=>{cursor=null;update()});
@@ -134,10 +144,15 @@
         if(changes.some(c=>c.oldValue!==c.target.getAttribute(c.attributeName)))update();
       }).observe(group,{attributes:true,attributeOldValue:true,attributeFilter:['aria-current','aria-pressed'],subtree:true});
     }
-    if('ResizeObserver'in window)new ResizeObserver(()=>{if(active||!links)update()}).observe(group);
-    document.fonts.ready.then(update);
-    window.addEventListener('resize',update,{passive:true});
-    update();
+    // Reflow is not a selection change. Re-align before paint, including history restores.
+    const align=()=>update(reader);
+    if('ResizeObserver'in window)new ResizeObserver(()=>{if(active||!links)align()}).observe(group);
+    document.fonts.ready.then(align);
+    window.addEventListener('resize',align,{passive:true});
+    if(reader)window.addEventListener('pageshow',e=>{
+      if(e.persisted){cursor=null;focus=group.querySelector('a:focus-visible');align()}
+    });
+    align();
   }
   all('.navigation,.instrument,.readerbar nav.liquid,.social,.resources,.order').forEach(tracker);
   // Press feedback leaves the pointer hit area exactly in place.
